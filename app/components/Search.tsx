@@ -50,37 +50,59 @@ export const Search = () => (
   </>
 )
 
+// pagefind UI (gzip で約 32KB) は全ページで読まず、初めて検索を開いたときに読み込む
 const searchScript = `
   (function() {
-    let pagefindInitialized = false;
+    var searchBtn = document.getElementById("search");
+    var searchModal = document.getElementById("searchModal");
+    if (!searchBtn || !searchModal) return;
 
-    function initSearch() {
-      const searchBtn = document.getElementById("search");
-      const searchModal = document.getElementById("searchModal");
+    var loading = null;
+    var initialized = false;
 
-      if (!searchBtn || !searchModal) return;
+    function loadPagefindUI() {
+      if (loading) return loading;
+      loading = new Promise(function(resolve, reject) {
+        var link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = "/pagefind/pagefind-ui.css";
+        document.head.appendChild(link);
+        var script = document.createElement("script");
+        script.src = "/pagefind/pagefind-ui.js";
+        script.onload = resolve;
+        script.onerror = function() {
+          // 次に開いたときに読み込みをやり直す
+          loading = null;
+          link.remove();
+          script.remove();
+          reject();
+        };
+        document.head.appendChild(script);
+      });
+      return loading;
+    }
 
-      searchBtn.addEventListener("click", () => {
-        searchModal.showModal();
-        if (!pagefindInitialized && typeof PagefindUI !== 'undefined') {
+    function focusInput() {
+      var input = searchModal.querySelector("#search-box input");
+      if (input) input.focus();
+    }
+
+    searchBtn.addEventListener("click", function() {
+      searchModal.showModal();
+      loadPagefindUI().then(function() {
+        if (!initialized) {
           new PagefindUI({
             element: "#search-box",
-            processResult: (result) => {
+            processResult: function(result) {
               // .html拡張子を除去
-              result.url = result.url.replace(/\\.html$/, '');
+              result.url = result.url.replace(/\\.html$/, "");
               return result;
             }
           });
-          pagefindInitialized = true;
+          initialized = true;
         }
-      });
-    }
-
-    // DOMが既にロード済みか確認
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initSearch);
-    } else {
-      initSearch();
-    }
+        focusInput();
+      }).catch(function() {});
+    });
   })();
 `
