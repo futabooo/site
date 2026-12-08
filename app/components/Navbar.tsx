@@ -18,7 +18,7 @@ const isCurrent = (pathName: string, slug: string) =>
     (pathName.startsWith('/blog/') || pathName.startsWith('/tag/')))
 
 export const Navbar = ({ pathName = '/', children }: Props) => (
-  <header class='flex items-center justify-between pt-14 pb-18 max-sm:pt-7 max-sm:pb-12'>
+  <header class='site-header relative z-10 flex items-center justify-between pt-14 pb-18 max-sm:pt-7 max-sm:pb-12'>
     <a href='/' class='flex items-center gap-2.5 font-medium'>
       <img
         src={`/${IC_FUTABOOO}`}

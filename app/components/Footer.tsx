@@ -9,7 +9,7 @@ const links = [
 ]
 
 export const Footer = () => (
-  <footer class='flex justify-between gap-4 pt-24 pb-30 text-[13px] text-faint'>
+  <footer class='site-footer flex justify-between gap-4 pt-24 pb-30 text-[13px] text-faint'>
     <span>
       &copy; {today.getFullYear()} {SITE_AUTHOR}　Powered by{' '}
       <a
