@@ -4,11 +4,7 @@ interface Props {
 }
 
 export const TagBadge = ({ name, count }: Props) => (
-  <a
-    class='badge badge-outline p-3'
-    // href={`/tag/${name.toLowerCase().replace(/ /g, '-')}`}
-    href={`/tag/${name}`}
-  >
+  <a class='badge badge-outline p-3' href={`/tag/${encodeURIComponent(name)}`}>
     #{name} {count && `(${count})`}
   </a>
 )

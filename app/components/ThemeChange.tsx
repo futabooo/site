@@ -32,35 +32,36 @@ export const ThemeChange = () => (
   </>
 )
 
-const themeScript = `
+// テーマの適用は描画前に済ませたいので <head> で実行する。
+// 保存がなければ OS の設定に従う(初回に保存しないので、OS 側の変更にも追従する)
+const themeInitScript = `
 (function() {
-  // 初期テーマの設定
-  var theme = localStorage.getItem('theme');
-  if (!theme) {
+  var theme = null;
+  try { theme = localStorage.getItem('theme'); } catch (e) {}
+  if (theme !== 'winter' && theme !== 'night') {
     theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'winter';
   }
   document.documentElement.setAttribute('data-theme', theme);
-  localStorage.setItem('theme', theme);
+})();
+`
 
-  // DOMContentLoadedでボタンの初期化
-  document.addEventListener('DOMContentLoaded', function() {
-    var btn = document.getElementById('themeChange');
-    if (!btn) return;
+export const ThemeInitScript = () => (
+  <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+)
 
-    // 初期状態の設定
-    if (theme === 'night') {
-      btn.classList.add('swap-active');
-    }
+// ボタンの直後に置くので、DOMContentLoaded を待たずにボタンを取得できる
+const themeScript = `
+(function() {
+  var btn = document.getElementById('themeChange');
+  if (!btn) return;
+  var root = document.documentElement;
+  btn.classList.toggle('swap-active', root.getAttribute('data-theme') === 'night');
 
-    // クリックイベント
-    btn.addEventListener('click', function() {
-      var currentTheme = document.documentElement.getAttribute('data-theme');
-      var newTheme = currentTheme === 'winter' ? 'night' : 'winter';
-
-      document.documentElement.setAttribute('data-theme', newTheme);
-      localStorage.setItem('theme', newTheme);
-      btn.classList.toggle('swap-active');
-    });
+  btn.addEventListener('click', function() {
+    var next = root.getAttribute('data-theme') === 'night' ? 'winter' : 'night';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    btn.classList.toggle('swap-active', next === 'night');
   });
 })();
 `

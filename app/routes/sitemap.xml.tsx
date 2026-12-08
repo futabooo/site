@@ -1,6 +1,6 @@
 import { createRoute } from 'honox/factory'
 import { SITE_URL } from '../consts'
-import { allPosts } from '../lib/blog'
+import { allPosts, allTags, getPostsByTag } from '../lib/blog'
 import { toJstDateString } from '../lib/date'
 
 export default createRoute((c) => {
@@ -10,12 +10,27 @@ export default createRoute((c) => {
     lastmod: toJstDateString(post.data.updatedDate ?? post.data.pubDate),
   }))
 
+  // タグページの lastmod は、そのタグの記事で一番新しい更新日
+  const tagUrls = allTags.map((tag) => ({
+    url: `${SITE_URL}/tag/${encodeURIComponent(tag)}`,
+    lastmod: toJstDateString(
+      new Date(
+        Math.max(
+          ...getPostsByTag(tag).map((post) =>
+            (post.data.updatedDate ?? post.data.pubDate).getTime()
+          )
+        )
+      )
+    ),
+  }))
+
   const urls = [
     ...staticPages.map((path) => ({
       url: `${SITE_URL}${path}`,
       lastmod: undefined as string | undefined,
     })),
     ...postUrls,
+    ...tagUrls,
   ]
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

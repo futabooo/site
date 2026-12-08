@@ -1,18 +1,10 @@
 import { BlogListItemSmall } from '@components/BlogListItemSmall'
 import { TagBadge } from '@components/TagBadge'
 import { createRoute } from 'honox/factory'
-import { SITE_URL } from '../consts'
-import { allPosts } from '../lib/blog'
+import { allPosts, allTagCounts } from '../lib/blog'
 
 export default createRoute(async (c) => {
   const newestPosts = allPosts.slice(0, 3)
-  const tags = [...new Set(allPosts.flatMap((post) => post.data.tags))]
-  const tagWithCountList = tags.map((tag) => {
-    const count = allPosts.filter(
-      (post) => tag && post.data.tags?.includes(tag)
-    ).length
-    return { name: tag, count }
-  })
 
   return c.render(
     <>
@@ -45,7 +37,7 @@ export default createRoute(async (c) => {
 
         <h2 class='text-3xl font-bold mb-4 mt-14'>Tag一覧</h2>
         <div class='flex flex-row flex-wrap gap-1'>
-          {tagWithCountList.map((tagWithCount) => (
+          {allTagCounts.map((tagWithCount) => (
             <TagBadge name={tagWithCount.name} count={tagWithCount.count} />
           ))}
         </div>
@@ -54,7 +46,6 @@ export default createRoute(async (c) => {
     {
       title: 'futabooo.com',
       description: 'Home - futabooo.com',
-      canonicalURL: new URL(new URL(c.req.url).pathname, SITE_URL),
     }
   )
 })

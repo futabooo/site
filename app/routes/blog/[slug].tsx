@@ -14,7 +14,7 @@ export default createRoute(
   async (c) => {
     const slug = c.req.param('slug')
     if (!slug) return c.notFound()
-    const post = await getPostById(slug)
+    const post = getPostById(slug)
     if (!post) {
       c.status(404)
       return c.text('Not Found')
@@ -30,19 +30,21 @@ export default createRoute(
       `/blog/${post.id}/assets/`
     )
     const blogData = { ...post.data, eyeCatchImg }
+    const url = new URL(new URL(c.req.url).pathname, SITE_URL)
+    const ogImage = `/blog/${post.id}/ogp.png`
     return c.render(
       <BlogPost
         blogData={blogData}
-        ogImage={`/blog/${post.id}/ogp.png`}
-        url={new URL(new URL(c.req.url).pathname, SITE_URL)}
+        ogImage={ogImage}
+        url={url}
         slug={post.id}
         html={html}
       />,
       {
         title: `${post.data.title} - futabooo.com`,
         description: `${post.data.description} - futabooo.com`,
-        image: eyeCatchImg ?? `/blog/${post.id}/ogp.png`,
-        canonicalURL: new URL(new URL(c.req.url).pathname, SITE_URL),
+        image: eyeCatchImg ?? ogImage,
+        canonicalURL: url,
       }
     )
   }

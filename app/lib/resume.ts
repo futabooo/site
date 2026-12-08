@@ -5,18 +5,34 @@ import { z } from 'zod'
 
 const yearMonth = z
   .string()
-  .regex(/^\d{4}-\d{2}$/, 'YYYY-MM 形式で指定してください')
+  .regex(
+    /^\d{4}-(0[1-9]|1[0-2])$/,
+    'YYYY-MM 形式(月は 01-12)で指定してください'
+  )
 
-const periodSchema = z.object({
-  from: yearMonth,
-  // 省略時は「現在」
-  to: yearMonth.optional(),
-})
+const periodSchema = z
+  .object({
+    from: yearMonth,
+    // 省略時は「現在」
+    to: yearMonth.optional(),
+  })
+  // YYYY-MM は文字列の大小がそのまま時系列の大小になる
+  .refine(({ from, to }) => to === undefined || from <= to, {
+    message: '終了が開始より前になっています',
+    path: ['to'],
+  })
+
+// href にそのまま入るので javascript: などは受け付けない
+const webUrl = z.httpUrl()
 
 const linkSchema = z.object({
   label: z.string().min(1),
-  url: z.url(),
+  url: webUrl,
 })
+
+export const SKILL_LEVEL_MAX = 5
+const skillLevelSchema = z.literal([1, 2, 3, 4, SKILL_LEVEL_MAX])
+export type SkillLevelValue = z.infer<typeof skillLevelSchema>
 
 const resumeSchema = z.object({
   profile: z.object({
@@ -44,7 +60,7 @@ const resumeSchema = z.object({
     z.object({
       name: z.string().min(1),
       summary: z.string().min(1),
-      url: z.url().optional(),
+      url: webUrl.optional(),
       category: z.string().min(1),
       period: periodSchema,
       phases: z.array(z.string()).min(1),
@@ -56,22 +72,22 @@ const resumeSchema = z.object({
     z.object({
       name: z.string().min(1),
       summary: z.string().min(1),
-      url: z.url().optional(),
+      url: webUrl.optional(),
     })
   ),
   skills: z.array(
     z.object({
       name: z.string().min(1),
-      level: z.number().int().min(1).max(5),
+      level: skillLevelSchema,
     })
   ),
   talks: z.array(
     z.object({
-      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      date: z.iso.date(),
       event: z.string().min(1),
-      eventUrl: z.url().optional(),
+      eventUrl: webUrl.optional(),
       title: z.string().min(1),
-      slideUrl: z.url().optional(),
+      slideUrl: webUrl.optional(),
     })
   ),
 })
@@ -81,6 +97,9 @@ export type Period = z.infer<typeof periodSchema>
 export type Talk = Resume['talks'][number]
 
 const formatYearMonth = (ym: string) => ym.replace('-', '/')
+
+// 登壇日は年ごとにグルーピングして見出しに年を出すので、月日だけを表示する
+export const formatTalkDate = (date: string) => date.slice(5).replace('-', '/')
 
 export const formatPeriod = ({ from, to }: Period) =>
   `${formatYearMonth(from)} - ${to ? formatYearMonth(to) : '現在'}`

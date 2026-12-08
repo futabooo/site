@@ -17,7 +17,7 @@ futabooo's personal site/blog, built with [HonoX](https://github.com/honojs/hono
 | `bun run typecheck` | Type check (`tsc --noEmit`). The build does **not** type-check, so run this after code changes |
 | `bun run link-cards` | Fetch OGP for bare-URL lines in blog posts, cache to `content/link-cards.json`. Add `-- --refresh` to refetch everything |
 
-There is **no test suite** in this repo (no test runner configured). On PRs, GitHub Actions (`.github/workflows/check.yaml`) runs `biome ci app scripts` and `bun run typecheck`; Workers Builds only runs the build.
+There is **no test suite** in this repo (no test runner configured). On PRs, GitHub Actions (`.github/workflows/check.yaml`) runs `biome ci app scripts vite.config.ts`, `bun run typecheck` and `bun run build`.
 
 **Node version**: managed by mise — `.tool-versions` is the source of truth (Renovate keeps it updated, so don't copy the version number into docs). If you see `No version is set for command node`, the version isn't being picked up — commands can be run with `mise exec -- <cmd>` as a fallback.
 
@@ -29,7 +29,7 @@ There is **no test suite** in this repo (no test runner configured). On PRs, Git
 2. `vite build` — SSG pre-render of all pages + the Cloudflare **Worker** bundle (`dist/index.js`).
 3. `pagefind --site dist` — builds the static search index from the rendered HTML.
 
-`vite.config.ts` also registers custom plugins: `copyContentAssets` (copies `content/blog/**/assets/**` into `dist`), `generateOGImages` (renders per-article OG images with satori + sharp at build end), and `servePagefind` (serves the pagefind index in dev).
+`vite.config.ts` also registers custom plugins: `copyContentAssets` (copies `content/blog/**/assets/**` into `dist`), `generateOGImages` (renders per-article OG images plus the site-wide `/ogp.png` with satori + sharp; the build fails if any image fails), `generateRedirects` (writes `dist/_redirects` for old Astro URLs), and `servePagefind` (serves the pagefind index in dev). `closeBundle` fires once per sub-build, so the build-end plugins go through `runOnceAfterBuild` to run once in stage 2. The OG font lives in `assets/fonts/` (not `public/`) so it isn't deployed.
 
 ## Architecture
 
