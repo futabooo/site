@@ -32,6 +32,10 @@ export default createRoute(
     const blogData = { ...post.data, eyeCatchImg }
     const url = new URL(new URL(c.req.url).pathname, SITE_URL)
     const ogImage = `/blog/${post.id}/ogp.png`
+    // allPosts は新しい順なので、一つ後ろが古い記事、一つ前が新しい記事
+    const index = allPosts.indexOf(post)
+    const neighbor = (p?: (typeof allPosts)[number]) =>
+      p && { id: p.id, title: p.data.title }
     return c.render(
       <BlogPost
         blogData={blogData}
@@ -39,6 +43,8 @@ export default createRoute(
         url={url}
         slug={post.id}
         html={html}
+        older={neighbor(allPosts[index + 1])}
+        newer={neighbor(allPosts[index - 1])}
       />,
       {
         title: `${post.data.title} - futabooo.com`,

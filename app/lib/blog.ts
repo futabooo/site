@@ -84,6 +84,10 @@ const marked = new Marked(
 // 対象URLのOGPは `bun run link-cards` で事前取得し content/link-cards.json に
 // キャッシュしてある。キャッシュに無いURLは通常のリンクとして描画する。
 marked.use({
+  // ページの h1 は記事タイトルなので、本文の見出しは一段下げる(# → h2、## → h3)
+  walkTokens(token) {
+    if (token.type === 'heading') token.depth = Math.min(token.depth + 1, 6)
+  },
   renderer: {
     paragraph(token) {
       const href = getBareLinkHref(token)
