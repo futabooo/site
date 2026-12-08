@@ -1,5 +1,10 @@
 import type { Child } from 'hono/jsx'
-import { formatPeriod, groupTalksByYear, type Resume } from '../../lib/resume'
+import {
+  formatPeriod,
+  formatTalkDate,
+  groupTalksByYear,
+  type Resume,
+} from '../../lib/resume'
 import { SkillLevel } from './SkillLevel'
 
 interface Props {
@@ -179,9 +184,7 @@ const Talks = ({ items }: { items: Resume['talks'] }) => (
                 )}
               </p>
               <p class='text-sm text-base-content/60 mt-0.5'>
-                <span class='font-mono'>
-                  {t.date.slice(5).replace('-', '/')}
-                </span>{' '}
+                <span class='font-mono'>{formatTalkDate(t.date)}</span>{' '}
                 {t.eventUrl ? (
                   <a class='link link-hover' href={t.eventUrl}>
                     {t.event}

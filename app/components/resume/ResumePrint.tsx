@@ -1,5 +1,10 @@
 import type { Child } from 'hono/jsx'
-import { formatPeriod, groupTalksByYear, type Resume } from '../../lib/resume'
+import {
+  formatPeriod,
+  formatTalkDate,
+  groupTalksByYear,
+  type Resume,
+} from '../../lib/resume'
 import { SkillLevel } from './SkillLevel'
 
 interface Props {
@@ -188,7 +193,7 @@ export const ResumePrint = ({ resume }: Props) => {
                 <ul class='mt-1 space-y-1.5'>
                   {items.map((t) => (
                     <li>
-                      <Row label={t.date.replaceAll('-', '/')}>
+                      <Row label={formatTalkDate(t.date)}>
                         <p class='font-semibold'>
                           {t.slideUrl ? (
                             <a href={t.slideUrl}>{t.title}</a>
