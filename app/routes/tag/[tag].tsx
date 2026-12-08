@@ -1,4 +1,4 @@
-import { BlogListItem } from '@components/BlogListItem'
+import { PostList } from '@components/PostList'
 import { ssgParams } from 'hono/ssg'
 import { createRoute } from 'honox/factory'
 import { allTags, getPostsByTag } from '../../lib/blog'
@@ -17,12 +17,15 @@ export default createRoute(
     // 存在しないタグを空の一覧で 200 にしない(soft 404 を防ぐ)
     if (posts.length === 0) return c.notFound()
     return c.render(
-      <div>
-        <h1 class='text-3xl font-bold mb-4'>#{tag}</h1>
-        {posts.map((post) => (
-          <BlogListItem post={post} />
-        ))}
-      </div>,
+      <>
+        <h1 class='mb-4'>
+          #{tag}
+          <span class='ml-2 text-sm text-faint tabular-nums'>
+            {posts.length} 本
+          </span>
+        </h1>
+        <PostList posts={posts} />
+      </>,
       {
         title: `Tag: ${tag} - futabooo.com`,
         description: `Tag: ${tag} - futabooo.com`,

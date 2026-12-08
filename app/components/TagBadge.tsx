@@ -4,7 +4,15 @@ interface Props {
 }
 
 export const TagBadge = ({ name, count }: Props) => (
-  <a class='badge badge-outline p-3' href={`/tag/${encodeURIComponent(name)}`}>
-    #{name} {count && `(${count})`}
-  </a>
+  <span class='whitespace-nowrap'>
+    <a
+      class='hover:text-base-content transition-colors'
+      href={`/tag/${encodeURIComponent(name)}`}
+    >
+      #{name}
+    </a>
+    {count !== undefined && (
+      <span class='ml-1 text-xs text-faint tabular-nums'>{count}</span>
+    )}
+  </span>
 )

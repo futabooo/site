@@ -1,46 +1,34 @@
-import { BlogListItemSmall } from '@components/BlogListItemSmall'
+import { PostList } from '@components/PostList'
 import { TagBadge } from '@components/TagBadge'
 import { createRoute } from 'honox/factory'
 import { allPosts, allTagCounts } from '../lib/blog'
 
 export default createRoute(async (c) => {
-  const newestPosts = allPosts.slice(0, 3)
+  const newestPosts = allPosts.slice(0, 5)
 
   return c.render(
     <>
-      <div class='mb-16'>
-        <h1 class='text-3xl font-bold mb-4'>Hi, I'm futabooo!!</h1>
+      <section class='text-sub'>
+        <h1 class='text-base-content font-medium mb-4'>Hi, I'm futabooo!!</h1>
         <p>
-          Welcome to my personal site.🏡
-          <br />
-          <br />
           株式会社10Xで働くソフトウェアエンジニアです。仕事ではコードを書くことを中心としてチームビルディングやプロセスの効率化を行っています。休日は家族と遊んだり、コードを書いたり、フットサルをしたりしています。
         </p>
-      </div>
-      <div>
-        <div class='flex justify-between'>
-          <h2 class='text-3xl font-bold mb-4'>最新の投稿</h2>
-          <a href='/blog'>
-            <button class='btn btn-outline btn-sm' type='button'>
-              もっとみる
-            </button>
-          </a>
-        </div>
-        <div>
-          {newestPosts.map((post, index) => (
-            <div class=''>
-              <BlogListItemSmall post={post} />
-              {newestPosts.length - 1 > index && <div class='divider m-0' />}
-            </div>
-          ))}
-        </div>
+      </section>
 
-        <h2 class='text-3xl font-bold mb-4 mt-14'>Tag一覧</h2>
-        <div class='flex flex-row flex-wrap gap-1'>
-          {allTagCounts.map((tagWithCount) => (
-            <TagBadge name={tagWithCount.name} count={tagWithCount.count} />
-          ))}
-        </div>
+      <h2 class='text-sub font-medium mt-18 mb-4'>最近書いたもの</h2>
+      <PostList posts={newestPosts} />
+      <a
+        href='/blog'
+        class='inline-block mt-4 text-sm text-sub underline underline-offset-4 decoration-faint hover:text-base-content transition-colors'
+      >
+        すべての記事（{allPosts.length}）
+      </a>
+
+      <h2 class='text-sub font-medium mt-18 mb-4'>タグ</h2>
+      <div class='flex flex-wrap gap-x-4 gap-y-1 text-sm text-sub'>
+        {allTagCounts.map((tag) => (
+          <TagBadge name={tag.name} count={tag.count} />
+        ))}
       </div>
     </>,
     {
