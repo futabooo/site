@@ -4,6 +4,7 @@ import { Marked } from 'marked'
 import { markedHighlight } from 'marked-highlight'
 import { z } from 'zod'
 import linkCardsJson from '../../content/link-cards.json'
+import { parseJstDate } from './date'
 import {
   getBareLinkHref,
   isLinkCardMeta,
@@ -27,16 +28,25 @@ export interface BlogPostMetaData {
   eyeCatchAlt?: string
 }
 
+const jstDateSchema = z.string().transform((value, ctx) => {
+  const date = parseJstDate(value)
+  if (!date) {
+    ctx.addIssue({
+      code: 'custom',
+      message: `日付は YYYY/MM/DD 形式の実在する日付で指定してください: ${value}`,
+    })
+    return z.NEVER
+  }
+  return date
+})
+
 const blogPostMetaDataSchema = z
   .object({
     title: z.string().min(1, 'タイトルは必須です'),
     description: z.string().min(1, '説明は必須です'),
     tags: z.array(z.string()).min(1, 'タグは最低1つ必要です'),
-    pubDate: z.string().transform((str) => new Date(str)),
-    updatedDate: z
-      .string()
-      .optional()
-      .transform((str) => (str ? new Date(str) : undefined)),
+    pubDate: jstDateSchema,
+    updatedDate: jstDateSchema.optional(),
     eyeCatchImg: z.string().optional(),
     eyeCatchAlt: z.string().optional(),
   })

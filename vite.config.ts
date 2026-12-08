@@ -4,10 +4,11 @@ import {
   globSync,
   mkdirSync,
   readFileSync,
+  statSync,
   writeFileSync,
 } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, resolve, sep } from 'node:path'
 import build from '@hono/vite-build/cloudflare-workers'
 import adapter from '@hono/vite-dev-server/cloudflare'
 import ssg from '@hono/vite-ssg'
@@ -51,8 +52,14 @@ const servePagefind = () => {
         (req: IncomingMessage, res: ServerResponse, next: () => void) => {
           // クエリストリングを除去
           const urlPath = (req.url || '').split('?')[0]
-          const filePath = join('dist/pagefind', urlPath)
-          if (existsSync(filePath)) {
+          const root = resolve('dist/pagefind')
+          const filePath = resolve(root, `.${urlPath}`)
+          // ../ で dist/pagefind の外を読ませない
+          const isInsideRoot = filePath.startsWith(`${root}${sep}`)
+          if (
+            isInsideRoot &&
+            statSync(filePath, { throwIfNoEntry: false })?.isFile()
+          ) {
             const content = readFileSync(filePath)
             const ext = filePath.split('.').pop() || ''
             const mimeTypes: Record<string, string> = {
@@ -121,6 +128,17 @@ const generateOGImages = () => {
           console.error(`Failed to generate OGP image for ${slug}:`, error)
         }
       }
+
+      // 記事以外のページ(トップ・一覧・about・タグ)の既定 og:image。
+      // BaseHead の DEFAULT_IMAGE (/ogp.png) が参照する
+      const defaultDestPath = join('dist', 'ogp.png')
+      const buffer = await generateOGImage(
+        "futabooo's Blog",
+        fontPath,
+        iconPath
+      )
+      writeFileSync(defaultDestPath, buffer)
+      console.log(`Generated OGP image: ${defaultDestPath}`)
     },
   }
 }
