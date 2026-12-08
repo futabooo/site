@@ -16,7 +16,7 @@
     {
       "binding": "DB",
       "database_name": "futabooo-site",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "dbd90417-055f-4a49-9faa-d4419fd45743",
       "migrations_dir": "migrations",
     },
   ],
