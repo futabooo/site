@@ -36,7 +36,7 @@ export function getBareLinkHref(token: Tokens.Paragraph): string | null {
   return link.href
 }
 
-export function escapeHtml(value: string): string {
+function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')

@@ -14,7 +14,7 @@ export default createRoute(
   async (c) => {
     const tag = c.req.param('tag')
     if (!tag) return c.notFound()
-    const posts = await getPostsByTag(tag)
+    const posts = getPostsByTag(tag)
     return c.render(
       <div>
         {posts.map((post) => (

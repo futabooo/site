@@ -166,12 +166,21 @@ function resolveInternal(url: string): LinkCardEntry | null {
 
 async function main() {
   const urls = collectBareUrls()
-  const cache = loadCache()
+  const loaded = loadCache()
 
-  const targets = urls.filter((url) => REFRESH || !(url in cache))
+  // 記事から消えた URL は捨てる(Worker バンドルに不要なエントリを残さない)
+  const cache: LinkCardCache = Object.fromEntries(
+    urls.filter((url) => url in loaded).map((url) => [url, loaded[url]])
+  )
+  const pruned = Object.keys(loaded).length - Object.keys(cache).length
+
+  // 前回失敗した URL は一時的な失敗の可能性があるので毎回取り直す
+  const targets = urls.filter(
+    (url) => REFRESH || !(url in cache) || !isLinkCardMeta(cache[url])
+  )
 
   console.log(
-    `bare URLs: ${urls.length} total, ${targets.length} to fetch (refresh=${REFRESH})`
+    `bare URLs: ${urls.length} total, ${targets.length} to fetch (refresh=${REFRESH}), ${pruned} stale removed`
   )
 
   let succeeded = 0

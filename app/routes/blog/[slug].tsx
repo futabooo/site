@@ -14,7 +14,7 @@ export default createRoute(
   async (c) => {
     const slug = c.req.param('slug')
     if (!slug) return c.notFound()
-    const post = await getPostById(slug)
+    const post = getPostById(slug)
     if (!post) {
       c.status(404)
       return c.text('Not Found')

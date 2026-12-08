@@ -44,12 +44,16 @@ const blogPostMetaDataSchema = z
   .object({
     title: z.string().min(1, 'タイトルは必須です'),
     description: z.string().min(1, '説明は必須です'),
-    tags: z.array(z.string()).min(1, 'タグは最低1つ必要です'),
+    tags: z
+      .array(z.string().min(1, '空のタグは指定できません'))
+      .min(1, 'タグは最低1つ必要です'),
     pubDate: jstDateSchema,
     updatedDate: jstDateSchema.optional(),
     eyeCatchImg: z.string().optional(),
     eyeCatchAlt: z.string().optional(),
   })
+  // updateDate のような typo を黙って無視しない
+  .strict()
   .refine(
     (data) => {
       if (data.eyeCatchImg && !data.eyeCatchAlt) {
@@ -92,11 +96,14 @@ marked.use({
 })
 
 // viteのbuild時にすべてのindex.mdファイルを読み込む
-const markdownFiles = import.meta.glob('../../content/blog/**/index.md', {
-  eager: true,
-  query: '?raw',
-  import: 'default',
-})
+const markdownFiles = import.meta.glob<string>(
+  '../../content/blog/**/index.md',
+  {
+    eager: true,
+    query: '?raw',
+    import: 'default',
+  }
+)
 
 export const allPosts: BlogPost[] = Object.entries(markdownFiles)
   .map(([filePath, raw]) => {
@@ -104,8 +111,15 @@ export const allPosts: BlogPost[] = Object.entries(markdownFiles)
     // → '2025-03-19-electricity-usage-2024'
     const pathParts = filePath.split('/')
     const slug = pathParts[pathParts.length - 2] || ''
-    const { data, content } = matter(raw as string)
-    const validatedMetaData = blogPostMetaDataSchema.parse(data)
+    const { data, content } = matter(raw)
+    const parsed = blogPostMetaDataSchema.safeParse(data)
+    if (!parsed.success) {
+      // どの記事の frontmatter が不正かをエラーに含める
+      throw new Error(
+        `Invalid frontmatter in content/blog/${slug}/index.md\n${z.prettifyError(parsed.error)}`
+      )
+    }
+    const validatedMetaData = parsed.data
     const html = marked.parse(content, { async: false })
 
     return {
@@ -118,26 +132,16 @@ export const allPosts: BlogPost[] = Object.entries(markdownFiles)
 
 export const allTags = [...new Set(allPosts.flatMap((post) => post.data.tags))]
 
+// タグごとの記事数(並びは allTags と同じ)
+export const allTagCounts = allTags.map((name) => ({
+  name,
+  count: allPosts.filter((post) => post.data.tags.includes(name)).length,
+}))
+
 export function getPostById(id: string) {
   return allPosts.find((post) => post.id === id) || null
 }
 
 export function getPostsByTag(tag: string) {
   return allPosts.filter((post) => post.data.tags.includes(tag))
-}
-
-export function getAllTags(
-  posts: BlogPost[]
-): Array<{ name: string; count: number }> {
-  const tagCounts = new Map<string, number>()
-
-  posts.forEach((post) => {
-    post.data.tags.forEach((tag) => {
-      tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1)
-    })
-  })
-
-  return Array.from(tagCounts.entries())
-    .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => b.count - a.count)
 }
