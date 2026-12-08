@@ -31,15 +31,15 @@ export default jsxRenderer(
               (type=moduleはデフォルトでdefer相当なので実行は解析完了後になる) */}
           <Script src='/app/client.ts' />
         </head>
-        <body class='flex flex-col items-center h-screen'>
-          <div class='w-full max-w-3xl flex-grow px-6'>
+        <body class='bg-base-100 text-base-content text-[15px] leading-[1.8]'>
+          <div class='mx-auto max-w-[640px] px-6 min-h-screen flex flex-col'>
             <Navbar pathName={pathName}>
               <Search />
               <ThemeChange />
             </Navbar>
-            {children}
+            <main class='flex-grow'>{children}</main>
+            <Footer />
           </div>
-          <Footer />
         </body>
       </html>
     )
