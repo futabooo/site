@@ -37,7 +37,7 @@ There is **no test suite** in this repo (no test runner configured). On PRs, Git
 
 **Content loading is build-time.** `app/lib/blog.ts` loads every `content/blog/**/index.md` via `import.meta.glob({ eager: true })`, so all posts are **inlined into the Worker bundle**. This means `allPosts` / `getPostById` are available at runtime without filesystem access — safe to call from Worker API routes. Each article is validated against a Zod schema (`blogPostMetaDataSchema`): `tags` requires ≥1 entry, and if `eyeCatchImg` is set then `eyeCatchAlt` is required. Resume data (for `/about`) lives as a typed, Zod-validated TS module in `app/lib/resume.ts`.
 
-**Resume / About.** `app/lib/resume.ts` is the single source for both `/about` (web layout, `@components/resume/ResumeWeb`) and `/about/resume` (A4 print layout, `@components/resume/ResumePrint`). The print page uses its own `app/routes/about/_renderer.tsx` (no navbar/footer, `winter` theme fixed, `noindex`, `@page` A4 CSS); the PDF is made by the browser's "Save as PDF" — there is no build-time PDF generation.
+**Resume / About.** `app/lib/resume.ts` is the single source for both `/about` (web layout, `@components/resume/ResumeWeb`) and `/about/resume` (A4 print layout, `@components/resume/ResumePrint`). The print page uses its own `app/routes/about/_renderer.tsx` (no navbar/footer, `light` theme fixed, `noindex`, `@page` A4 CSS); the PDF is made by the browser's "Save as PDF" — there is no build-time PDF generation.
 
 **Bare-URL lines become link cards.** `marked.parse` in `app/lib/blog.ts` is synchronous and runs at module load, so OGP can't be fetched during the build itself. Instead a line that's just a URL (nothing else in the paragraph, not `[text](url)`, not inside a list) is rendered as a card (`.rlc-*` classes in `app/style.css`) using metadata pre-fetched into `content/link-cards.json` by `scripts/fetch-link-cards.ts` — run `bun run link-cards` after adding one and commit the updated JSON. A URL with no cache entry just renders as a normal link. Detection logic lives in `app/lib/link-card.ts` (`getBareLinkHref`), shared by both the fetch script and the marked renderer override.
 
@@ -52,7 +52,7 @@ There is **no test suite** in this repo (no test runner configured). On PRs, Git
 ## Conventions
 
 - **Path aliases**: `@components/*` → `app/components/*.tsx`, `@layouts/*` → `app/layouts/*.tsx`.
-- **Styling**: Tailwind CSS v4 + daisyUI. Global styles in `app/style.css`; article body uses `@tailwindcss/typography` (`prose`).
+- **Styling**: Tailwind CSS v4 + daisyUI. Global styles in `app/style.css`; article body uses `@tailwindcss/typography` (`prose`, recolored there). The look is grayscale-only: two custom daisyUI themes `light` / `dark` (switched via `data-theme`, saved in `localStorage.theme`) plus `text-sub` / `text-faint` / `border-line` utilities for the lighter tones. Prefer these over daisyUI components for new UI; daisyUI stays mainly for the resume and the search modal. Font is self-hosted Geist (`@fontsource-variable/geist`); Japanese falls back to system fonts. Markdown headings render one level down (`#` → h2) because the page h1 is the post title.
 - **JSX runtime**: `hono/jsx` (server) / `hono/jsx/dom` (islands). Use `class=`, not `className=`.
 - **Formatting (Biome)**: single quotes (incl. JSX), no semicolons, es5 trailing commas, 80-col, 2-space indent. Imports are auto-organized — keep them sorted.
 
