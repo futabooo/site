@@ -10,13 +10,22 @@
     // これが無いと本番で /api/* へのPOSTがアセット層に弾かれ405になる。
     "run_worker_first": ["/api/*"],
   },
-  // 記事ごとのいいね(拍手)数を保存するKV。
-  // id=本番(wrangler deploy), preview_id=ローカル/プレビュー(wrangler dev)
-  "kv_namespaces": [
+  // サイト全体で使う D1 データベース。いいね(拍手)数は likes テーブル。
+  // ローカルは .wrangler/state 配下の SQLite が使われる(要 migrations apply --local)
+  "d1_databases": [
     {
-      "binding": "LIKES",
-      "id": "b8a55704c33a4d09b75fb644bfd4c06b",
-      "preview_id": "89e5eea2d9b345bba7eca57367e0a54f",
+      "binding": "DB",
+      "database_name": "futabooo-site",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations",
+    },
+  ],
+  // いいね POST の加算量を IP+記事ごとに制限する(拠点ごとの近似カウント)
+  "ratelimits": [
+    {
+      "name": "LIKES_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 50, "period": 60 },
     },
   ],
   // "vars": {

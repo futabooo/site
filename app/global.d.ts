@@ -11,8 +11,10 @@ declare module 'hono' {
   interface Env {
     Variables: {}
     Bindings: {
-      // 記事ごとのいいね(拍手)数を保存するKVネームスペース
-      LIKES: KVNamespace
+      // サイト全体の D1 データベース(likes テーブルにいいね数)
+      DB: D1Database
+      // いいね POST の加算量の制限
+      LIKES_RATE_LIMITER: RateLimit
     }
   }
   interface ContextRenderer {
