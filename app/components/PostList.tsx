@@ -27,9 +27,9 @@ export const PostList = ({ posts }: Props) => (
         <h2 class='text-sm text-faint pt-1.5 tabular-nums font-normal'>
           {year}
         </h2>
-        <ul class='group/list'>
+        <ul>
           {yearPosts.map((post) => (
-            <li class='py-1.5 transition-opacity group-hover/list:opacity-40 hover:opacity-100!'>
+            <li class='-mx-3 px-3 py-1.5 rounded-lg transition-colors hover:bg-base-200'>
               <div class='flex justify-between gap-5'>
                 <a href={`/blog/${post.id}`}>{post.data.title}</a>
                 <time
