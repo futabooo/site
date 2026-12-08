@@ -128,6 +128,17 @@ const generateOGImages = () => {
           console.error(`Failed to generate OGP image for ${slug}:`, error)
         }
       }
+
+      // 記事以外のページ(トップ・一覧・about・タグ)の既定 og:image。
+      // BaseHead の DEFAULT_IMAGE (/ogp.png) が参照する
+      const defaultDestPath = join('dist', 'ogp.png')
+      const buffer = await generateOGImage(
+        "futabooo's Blog",
+        fontPath,
+        iconPath
+      )
+      writeFileSync(defaultDestPath, buffer)
+      console.log(`Generated OGP image: ${defaultDestPath}`)
     },
   }
 }
