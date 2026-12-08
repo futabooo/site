@@ -4,71 +4,133 @@ import { useEffect, useRef, useState } from 'hono/jsx'
 const LIMIT = 50
 // 連打をまとめてサーバーへ送るまでの待ち時間(ms)
 const DEBOUNCE = 800
+// 送信失敗(ネットワークエラー・5xx)時の再送待ち。失敗が続くたびに倍にする
+const RETRY_DELAY = 2000
+const MAX_RETRY_DELAY = 60000
 
 type Props = {
   slug: string
 }
 
+const storageKey = (slug: string) => `claps:${slug}`
+
+// localStorageはサイトデータを拒否している環境などで例外を投げる。
+// 使えないときはnullを返し、上限はこのページ表示中のメモリ上の値だけで判定する
+const readStoredClaps = (slug: string): number | null => {
+  try {
+    const stored = Number.parseInt(
+      localStorage.getItem(storageKey(slug)) ?? '0',
+      10
+    )
+    return Number.isFinite(stored) ? Math.min(Math.max(stored, 0), LIMIT) : 0
+  } catch {
+    return null
+  }
+}
+
+const writeStoredClaps = (slug: string, claps: number) => {
+  try {
+    localStorage.setItem(storageKey(slug), String(claps))
+  } catch {
+    // 保存できなくても拍手自体は数えて送る
+  }
+}
+
 // note風の拍手ボタン。何度でも押せてカウントが増えるが、
 // 1ブラウザあたり最大LIMIT回まで(localStorageで管理するソフト制御)。
 export default function FavoriteButton({ slug }: Props) {
-  // サーバー上の総数。未取得の間はnull
-  const [count, setCount] = useState<number | null>(null)
+  // サーバーから受け取った総数の最大値。未取得の間はnull。
+  // サーバーの総数は増える一方なので、応答が順不同で届いても最大値を採れば巻き戻らない
+  const [serverCount, setServerCount] = useState<number | null>(null)
+  // サーバーにまだ反映が確認できていない拍手数(未送信 + 送信中)。表示用
+  const [unconfirmed, setUnconfirmed] = useState(0)
   // このブラウザでの拍手済み回数(0..LIMIT)
   const [myClaps, setMyClaps] = useState(0)
 
   // 連打中のロジック用にrefで最新値を保持(stale closure回避)
   const myClapsRef = useRef(0)
-  const pendingRef = useRef(0)
+  const unsentRef = useRef(0)
+  const inFlightRef = useRef(0)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const retryDelayRef = useRef(RETRY_DELAY)
 
-  // 保留中の加算分をまとめてPOST
-  const flush = () => {
-    const amount = pendingRef.current
+  const url = `/api/likes/${slug}`
+
+  const receiveServerCount = (count: number) =>
+    setServerCount((prev) => (prev === null ? count : Math.max(prev, count)))
+
+  const syncUnconfirmed = () =>
+    setUnconfirmed(unsentRef.current + inFlightRef.current)
+
+  const scheduleFlush = (delay: number) => {
+    if (timerRef.current) clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(flush, delay)
+  }
+
+  // 送信中の分を未送信に戻して、間を空けて再送する
+  const requeue = (amount: number) => {
+    inFlightRef.current -= amount
+    unsentRef.current += amount
+    syncUnconfirmed()
+    scheduleFlush(retryDelayRef.current)
+    retryDelayRef.current = Math.min(retryDelayRef.current * 2, MAX_RETRY_DELAY)
+  }
+
+  // 未送信の加算分をまとめてPOST
+  const flush = async () => {
+    timerRef.current = null
+    const amount = unsentRef.current
     if (amount <= 0) return
-    pendingRef.current = 0
-    fetch(`/api/likes/${slug}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ amount }),
-    })
-      .then((res) =>
-        res.ok
-          ? (res.json() as Promise<{ count?: number }>)
-          : Promise.reject(res.status)
-      )
-      .then((data) => {
-        if (typeof data.count === 'number') setCount(data.count)
+    unsentRef.current = 0
+    inFlightRef.current += amount
+
+    let res: Response
+    try {
+      res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount }),
       })
-      .catch(() => {
-        // 失敗したら次回送信に再キュー(楽観的に増やした表示はそのまま)
-        pendingRef.current += amount
-      })
+    } catch {
+      requeue(amount)
+      return
+    }
+
+    if (res.status >= 500) {
+      requeue(amount)
+      return
+    }
+    // 2xxはサーバーに反映済み。4xx(存在しない記事・不正な値)は再送しても通らないので捨てる
+    inFlightRef.current -= amount
+    if (res.ok) {
+      retryDelayRef.current = RETRY_DELAY
+      const data = (await res.json().catch(() => null)) as {
+        count?: unknown
+      } | null
+      if (typeof data?.count === 'number') receiveServerCount(data.count)
+    }
+    syncUnconfirmed()
   }
 
   // マウント時: 総数取得とローカルの拍手済み回数の復元
   useEffect(() => {
     let active = true
-    fetch(`/api/likes/${slug}`)
+    fetch(url)
       .then((res) =>
         res.ok
-          ? (res.json() as Promise<{ count?: number }>)
+          ? (res.json() as Promise<{ count?: unknown }>)
           : Promise.reject(res.status)
       )
       .then((data) => {
-        if (active && typeof data.count === 'number') setCount(data.count)
+        if (active && typeof data.count === 'number') {
+          receiveServerCount(data.count)
+        }
       })
       .catch(() => {
-        if (active) setCount(0)
+        // 取得できなければ未取得表示(–)のままにする
       })
 
-    const stored = Number.parseInt(
-      localStorage.getItem(`claps:${slug}`) ?? '0',
-      10
-    )
-    const restored = Number.isFinite(stored)
-      ? Math.min(Math.max(stored, 0), LIMIT)
-      : 0
+    const restored = readStoredClaps(slug) ?? 0
     myClapsRef.current = restored
     setMyClaps(restored)
 
@@ -77,35 +139,77 @@ export default function FavoriteButton({ slug }: Props) {
     }
   }, [slug])
 
-  // 離脱時に保留分を取りこぼさないようsendBeaconで送る
+  // 離脱時(タブを閉じる・遷移・バックグラウンド化)に未送信分を取りこぼさないよう送る
   useEffect(() => {
-    const onHide = () => {
-      const amount = pendingRef.current
-      if (amount > 0 && typeof navigator.sendBeacon === 'function') {
-        const blob = new Blob([JSON.stringify({ amount })], {
-          type: 'application/json',
-        })
-        navigator.sendBeacon(`/api/likes/${slug}`, blob)
-        pendingRef.current = 0
+    const sendOnLeave = () => {
+      const amount = unsentRef.current
+      if (amount <= 0) return
+      if (timerRef.current) {
+        clearTimeout(timerRef.current)
+        timerRef.current = null
+      }
+      const body = JSON.stringify({ amount })
+      const queued =
+        typeof navigator.sendBeacon === 'function' &&
+        navigator.sendBeacon(
+          url,
+          new Blob([body], { type: 'application/json' })
+        )
+      if (!queued) {
+        fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body,
+          keepalive: true,
+        }).catch(() => {})
+      }
+      unsentRef.current = 0
+      // 応答は受け取れないので、送った分は反映済みとして扱う
+      setServerCount((prev) => (prev === null ? null : prev + amount))
+      syncUnconfirmed()
+    }
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') sendOnLeave()
+    }
+    window.addEventListener('pagehide', sendOnLeave)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      window.removeEventListener('pagehide', sendOnLeave)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
+  }, [slug])
+
+  // 別タブでの拍手を反映する(古い値のタブが上書きして上限を超えないように)
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== storageKey(slug)) return
+      const stored = readStoredClaps(slug) ?? 0
+      if (stored > myClapsRef.current) {
+        myClapsRef.current = stored
+        setMyClaps(stored)
       }
     }
-    window.addEventListener('pagehide', onHide)
-    return () => window.removeEventListener('pagehide', onHide)
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
   }, [slug])
 
   const reachedLimit = myClaps >= LIMIT
 
   const handleClick = () => {
-    if (myClapsRef.current >= LIMIT) return
-    myClapsRef.current += 1
+    // 別タブで増えている可能性があるので、押すたびに保存値を読み直す
+    const current = Math.max(myClapsRef.current, readStoredClaps(slug) ?? 0)
+    myClapsRef.current = current
+    if (current >= LIMIT) {
+      setMyClaps(current)
+      return
+    }
+    myClapsRef.current = current + 1
     setMyClaps(myClapsRef.current)
-    localStorage.setItem(`claps:${slug}`, String(myClapsRef.current))
-    // 楽観的に総数を増やす
-    setCount((c) => (c ?? 0) + 1)
+    writeStoredClaps(slug, myClapsRef.current)
 
-    pendingRef.current += 1
-    if (timerRef.current) clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(flush, DEBOUNCE)
+    unsentRef.current += 1
+    syncUnconfirmed()
+    scheduleFlush(DEBOUNCE)
   }
 
   return (
@@ -131,7 +235,9 @@ export default function FavoriteButton({ slug }: Props) {
         <title>拍手</title>
         <path d='M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z' />
       </svg>
-      <span class='text-base tabular-nums'>{count ?? '–'}</span>
+      <span class='text-base tabular-nums'>
+        {serverCount === null ? '–' : serverCount + unconfirmed}
+      </span>
     </button>
   )
 }
