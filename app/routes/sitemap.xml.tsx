@@ -1,14 +1,13 @@
 import { createRoute } from 'honox/factory'
 import { SITE_URL } from '../consts'
 import { allPosts } from '../lib/blog'
+import { toJstDateString } from '../lib/date'
 
 export default createRoute((c) => {
   const staticPages = ['/', '/blog', '/about']
   const postUrls = allPosts.map((post) => ({
     url: `${SITE_URL}/blog/${post.id}`,
-    lastmod: (post.data.updatedDate ?? post.data.pubDate)
-      .toISOString()
-      .split('T')[0],
+    lastmod: toJstDateString(post.data.updatedDate ?? post.data.pubDate),
   }))
 
   const urls = [
