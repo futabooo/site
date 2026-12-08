@@ -11,8 +11,8 @@ futabooo's personal site/blog, built with [HonoX](https://github.com/honojs/hono
 | `bun install` | Install dependencies |
 | `bun run dev` | Dev server at `localhost:5173` (Vite + Cloudflare adapter via miniflare) |
 | `bun run build` | Production build to `./dist/` (see pipeline below) |
-| `bun run preview` | Preview the build with `wrangler dev` (local KV) |
-| `bun run deploy` | Build + `wrangler deploy` (uses production KV) |
+| `bun run preview` | Preview the build with `wrangler dev` (local D1) |
+| `bun run deploy` | Build + `wrangler deploy` (uses production D1) |
 | `bunx biome check app` | Lint + format check. Add `--write` to auto-fix |
 | `bun run typecheck` | Type check (`tsc --noEmit`). The build does **not** type-check, so run this after code changes |
 | `bun run link-cards` | Fetch OGP for bare-URL lines in blog posts, cache to `content/link-cards.json`. Add `-- --refresh` to refetch everything |
@@ -47,7 +47,7 @@ There is **no test suite** in this repo (no test runner configured). On PRs, Git
 
 **Islands (client interactivity).** Interactive components go in `app/islands/` as default exports using `hono/jsx` hooks; they render server-side with a `<honox-island>` marker and are hydrated by `app/client.ts` (`createClient()`). **Gotcha:** islands only hydrate if `/app/client.ts` is included in `client.input` in `vite.config.ts`. Some interactive bits (Search, ThemeChange) are instead plain inline `<script>` in components rather than islands.
 
-**Cloudflare bindings.** Declared in `wrangler.jsonc` and typed in `app/global.d.ts` under `interface Env { Bindings }`. The `LIKES` KV namespace stores per-article like/clap counts (key `likes:{slug}`), accessed via `c.env.LIKES`. KV is eventually consistent with ~1 write/sec per key; like writes are debounced client-side. KV namespace IDs in `wrangler.jsonc` are resource identifiers, not secrets (safe to commit). Two namespaces exist: `id` (production, used by `deploy`) and `preview_id` (local/`wrangler dev`).
+**Cloudflare bindings.** Declared in `wrangler.jsonc` and typed in `app/global.d.ts` under `interface Env { Bindings }`. `DB` is the site-wide D1 database `futabooo-site`; per-article like/clap counts live in its `likes` table (`slug` PK, `count`), and `/api/likes/[slug]` increments with a single `INSERT ... ON CONFLICT DO UPDATE ... RETURNING` so concurrent claps are not lost. Schema changes go in `migrations/` as numbered SQL files: apply with `bunx wrangler d1 migrations apply futabooo-site --local` before using it in `dev`/`preview` (local state lives in `.wrangler/state`), and with `--remote` before deploying. `LIKES_RATE_LIMITER` (Workers Rate Limiting binding) caps how many claps one IP can add to one article per minute, counted approximately per Cloudflare location; the API returns 429 and the client retries later. The D1 `database_id` in `wrangler.jsonc` is a resource identifier, not a secret (safe to commit).
 
 ## Conventions
 

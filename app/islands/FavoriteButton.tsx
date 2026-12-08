@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'hono/jsx'
 const LIMIT = 50
 // 連打をまとめてサーバーへ送るまでの待ち時間(ms)
 const DEBOUNCE = 800
-// 送信失敗(ネットワークエラー・5xx)時の再送待ち。失敗が続くたびに倍にする
+// 送信失敗(ネットワークエラー・5xx・429)時の再送待ち。失敗が続くたびに倍にする
 const RETRY_DELAY = 2000
 const MAX_RETRY_DELAY = 60000
 
@@ -96,7 +96,8 @@ export default function FavoriteButton({ slug }: Props) {
       return
     }
 
-    if (res.status >= 500) {
+    // 429(加算量の制限)は時間を置けば通るので5xxと同じく再送する
+    if (res.status >= 500 || res.status === 429) {
       requeue(amount)
       return
     }
