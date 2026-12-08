@@ -84,6 +84,12 @@
     "description": "The best way of working with Protocol Buffers. Contribute to bufbuild/buf development by creating an account on GitHub.",
     "image": "https://repository-images.githubusercontent.com/github-production-repository-image-32fea6/212465715/20893a41-ce7a-4929-9c11-6f19a7295d6f?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAVCODYLSA53PQK4ZA%2F20260803%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260803T135000Z&X-Amz-Expires=300&X-Amz-Signature=377c41da5ac49688c9c697f117aec0bd85a410e47b9bc76b2256fe23daf6c919&X-Amz-SignedHeaders=host&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoiaHR0cHM6Ly9yZXBvc2l0b3J5LWltYWdlcy5naXRodWJ1c2VyY29udGVudC5jb20vIiwia2V5Ijoia2V5MSIsImV4cCI6MTc4NTc2NTMwMCwibmJmIjoxNzg1NzY1MDAwLCJwYXRoIjoicmVwb3NpdG9yeS1pbWFnZXMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIn0.Ods1xrv7KBQlHCNwQzOd8UHkE_KKLGxKRjiiJL3B4-U"
   },
+  "https://github.com/cursor/plugins/tree/main/pstack": {
+    "url": "https://github.com/cursor/plugins/tree/main/pstack",
+    "title": "plugins/pstack at main · cursor/plugins",
+    "description": "Cursor plugin specification and official plugins. Contribute to cursor/plugins development by creating an account on GitHub.",
+    "image": "https://avatars.githubusercontent.com/u/126759922?s=400&v=4"
+  },
   "https://github.com/futabooo/astro-blog/commit/f3e794baa954353ff78d169710ae4a6c625df7ab": {
     "url": "https://github.com/futabooo/astro-blog/commit/f3e794baa954353ff78d169710ae4a6c625df7ab",
     "title": "linkをcard形式で表示できるようにする · futabooo/site@f3e794b",
