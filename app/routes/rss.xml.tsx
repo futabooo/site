@@ -16,6 +16,8 @@ const formatDate = (date: Date): string => {
 }
 
 export default createRoute((c) => {
+  // ビルドのたびに変わらないよう、最新記事の日付を使う
+  const lastBuildDate = allPosts[0]?.data.pubDate ?? new Date(0)
   const items = allPosts
     .slice(0, 20) // 最新20件
     .map((post) => {
@@ -27,19 +29,19 @@ export default createRoute((c) => {
       <guid isPermaLink="true">${link}</guid>
       <description>${escapeXml(post.data.description)}</description>
       <pubDate>${formatDate(post.data.pubDate)}</pubDate>
-      <author>${SITE_AUTHOR}</author>
+      <dc:creator>${escapeXml(SITE_AUTHOR)}</dc:creator>
     </item>`
     })
     .join('')
 
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
     <title>${escapeXml(SITE_TITLE)}</title>
     <link>${SITE_URL}</link>
     <description>${escapeXml(SITE_DESCRIPTION)}</description>
     <language>ja</language>
-    <lastBuildDate>${formatDate(new Date())}</lastBuildDate>
+    <lastBuildDate>${formatDate(lastBuildDate)}</lastBuildDate>
     <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml"/>${items}
   </channel>
 </rss>`

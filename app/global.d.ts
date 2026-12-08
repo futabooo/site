@@ -5,6 +5,8 @@ type Head = {
   description?: string
   image?: string | URL
   canonicalURL?: URL
+  // 検索結果に出さないページ(404 など)。canonical も出さない
+  noindex?: boolean
 }
 
 declare module 'hono' {

@@ -11,29 +11,7 @@
     Proxima Nova,
     system-ui,
     sans-serif;
-  scrollbar-gutter: stable both-edges;
-}
-
-@layer base {
-  html {
-    font-family:
-      Noto Sans JP,
-      Proxima Nova,
-      system-ui,
-      sans-serif;
-    scrollbar-gutter: stable both-edges;
-  }
-}
-
-/*
-モーダル表示時にガタつくのを防ぐworkaround
-デスクトップ表示で両サイドが白くなるけどしかたない
-DaisyUI V5でなおるっぽい
-https://github.com/saadeghi/daisyui/issues/3040#issuecomment-2250530354
-*/
-:root:has(
-  :is(.modal-open, .modal:target, .modal-toggle:checked + .modal, .modal[open])
-) {
+  /* モーダル表示時にガタつくのを防ぐ。レイヤー外なので daisyUI の指定より優先される */
   scrollbar-gutter: stable both-edges;
 }
 

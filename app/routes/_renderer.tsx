@@ -5,10 +5,15 @@ import { Search } from '@components/Search'
 import { ThemeChange } from '@components/ThemeChange'
 import { jsxRenderer } from 'hono/jsx-renderer'
 import { Link, Script } from 'honox/server'
+import { SITE_URL } from '../consts'
 
 export default jsxRenderer(
-  ({ children, title, description, image, canonicalURL }, c) => {
+  ({ children, title, description, image, canonicalURL, noindex }, c) => {
     const pathName = new URL(c.req.url).pathname
+    // 指定がなければリクエストのパスを canonical にする。noindex のページには出さない
+    const canonical = noindex
+      ? undefined
+      : (canonicalURL ?? new URL(pathName, SITE_URL))
     return (
       <html lang='ja'>
         <head>
@@ -16,7 +21,8 @@ export default jsxRenderer(
             title={title}
             description={description}
             image={image}
-            canonicalURL={canonicalURL}
+            canonicalURL={canonical}
+            noindex={noindex}
           />
           <Link href='/app/style.css' rel='stylesheet' />
           {/* asyncを付けるとHTML解析完了前にcreateClient()が実行され、
@@ -34,8 +40,8 @@ export default jsxRenderer(
             </Navbar>
             {children}
           </div>
+          <Footer />
         </body>
-        <Footer />
       </html>
     )
   }
