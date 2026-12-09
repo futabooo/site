@@ -220,12 +220,12 @@ export default function FavoriteButton({ slug }: Props) {
       disabled={reachedLimit}
       aria-label='この記事に拍手する'
       title={reachedLimit ? 'ありがとうございます！' : 'この記事に拍手する'}
-      class='btn btn-outline gap-2'
+      class='flex items-center gap-1.5 hover:text-base-content disabled:cursor-default disabled:hover:text-sub transition-colors'
     >
       <svg
         xmlns='http://www.w3.org/2000/svg'
         viewBox='0 0 24 24'
-        class='w-5 h-5'
+        class='w-4 h-4'
         fill={myClaps > 0 ? 'currentColor' : 'none'}
         stroke='currentColor'
         stroke-width='2'
@@ -236,7 +236,7 @@ export default function FavoriteButton({ slug }: Props) {
         <title>拍手</title>
         <path d='M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z' />
       </svg>
-      <span class='text-base tabular-nums'>
+      <span class='tabular-nums'>
         {serverCount === null ? '–' : serverCount + unconfirmed}
       </span>
     </button>

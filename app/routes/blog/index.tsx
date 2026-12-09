@@ -1,16 +1,15 @@
-import { BlogListItem } from '@components/BlogListItem'
+import { PostList } from '@components/PostList'
 import { createRoute } from 'honox/factory'
 import { allPosts } from '../../lib/blog'
 
 export default createRoute(async (c) => {
-  const posts = allPosts
-
   return c.render(
-    <div>
-      {posts.map((post) => (
-        <BlogListItem post={post} />
-      ))}
-    </div>,
+    <>
+      <h1 class='text-sub font-medium mb-4'>
+        すべての記事（{allPosts.length}）
+      </h1>
+      <PostList posts={allPosts} />
+    </>,
     {
       title: 'Blog - futabooo.com',
       description: 'Blog - futabooo.com',

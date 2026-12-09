@@ -43,7 +43,9 @@ const resumeSchema = z.object({
   experiences: z.array(
     z.object({
       company: z.string().min(1),
-      role: z.string().min(1),
+      employment: z.enum(['正社員', '副業・業務委託']),
+      // 副業などで役職を書かないときは省略する
+      role: z.string().min(1).optional(),
       divisions: z
         .array(
           z.object({
@@ -142,17 +144,54 @@ export const resume: Resume = resumeSchema.parse({
   experiences: [
     {
       company: '株式会社10X',
-      role: 'Software Engineer',
+      employment: '正社員',
+      // 途中で役割が変わったので、会社の役職ではなく期間ごとに書く
       divisions: [
         {
-          period: { from: '2020-07' },
+          name: 'Software Engineer',
+          period: { from: '2026-05' },
+          tags: ['Flutter', 'Dart', 'GCP'],
+          highlights: [],
+        },
+        {
+          name: 'Engineering Manager',
+          period: { from: '2024-11', to: '2026-04' },
+          tags: [],
+          highlights: [],
+        },
+        {
+          name: 'Software Engineer',
+          period: { from: '2020-07', to: '2024-10' },
           tags: ['Flutter', 'Dart', 'GCP'],
           highlights: [],
         },
       ],
     },
     {
+      company: 'PIVOT株式会社',
+      employment: '副業・業務委託',
+      divisions: [
+        {
+          period: { from: '2023-11', to: '2025-06' },
+          tags: ['Android', 'Kotlin'],
+          highlights: ['Androidアプリの開発'],
+        },
+      ],
+    },
+    {
+      company: '株式会社sooon',
+      employment: '副業・業務委託',
+      divisions: [
+        {
+          period: { from: '2020-08', to: '2021-08' },
+          tags: ['Android', 'Kotlin'],
+          highlights: ['Androidアプリの開発'],
+        },
+      ],
+    },
+    {
       company: '株式会社エウレカ',
+      employment: '正社員',
       role: 'Software Engineer',
       divisions: [
         {
@@ -185,6 +224,7 @@ export const resume: Resume = resumeSchema.parse({
     },
     {
       company: '株式会社ボルテージ',
+      employment: '正社員',
       role: 'Software Engineer',
       divisions: [
         {
@@ -300,9 +340,11 @@ export const resume: Resume = resumeSchema.parse({
     { name: 'Dart', level: 5 },
     { name: 'Android', level: 5 },
     { name: 'Kotlin', level: 4 },
-    { name: 'Java', level: 4 },
+    { name: 'TypeScript', level: 3 },
+    { name: 'Java', level: 3 },
+    { name: 'Swift', level: 2 },
+    { name: 'Rust', level: 2 },
     { name: 'Go', level: 1 },
-    { name: 'TypeScript', level: 1 },
     { name: 'スクラム開発', level: 4 },
     { name: 'スクラムマスター', level: 3 },
   ],

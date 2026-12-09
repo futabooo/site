@@ -3,9 +3,9 @@ import { jsxRenderer } from 'hono/jsx-renderer'
 import { Link } from 'honox/server'
 
 // 印刷(PDF保存)用ページのレンダラー。
-// Navbar / Footer / 検索 / テーマ切り替えを持たず、テーマは winter(ライト) 固定。
+// Navbar / Footer / 検索 / テーマ切り替えを持たず、テーマは light 固定。
 export default jsxRenderer(({ children, title, description, canonicalURL }) => (
-  <html lang='ja' data-theme='winter'>
+  <html lang='ja' data-theme='light'>
     <head>
       <BaseHead
         title={title}

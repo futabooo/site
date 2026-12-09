@@ -88,7 +88,9 @@ export const ResumePrint = ({ resume }: Props) => {
                 <p class='font-bold text-[13px]'>
                   {exp.company}
                   <span class='ml-2 font-normal text-neutral/70'>
-                    {exp.role}
+                    {exp.role
+                      ? `${exp.role}（${exp.employment}）`
+                      : exp.employment}
                   </span>
                 </p>
                 <div class='mt-1 space-y-1.5'>
