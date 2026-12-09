@@ -2,12 +2,12 @@ export const ThemeChange = () => (
   <>
     <button
       id='themeChange'
-      class='swap swap-rotate text-sub hover:text-base-content transition-colors'
+      class='text-sub hover:text-base-content transition-colors'
       type='button'
       aria-label='テーマを切り替え'
     >
       <svg
-        class='swap-off w-[18px] h-[18px]'
+        class='w-[18px] h-[18px] dark:hidden'
         xmlns='http://www.w3.org/2000/svg'
         viewBox='0 0 24 24'
         fill='none'
@@ -20,7 +20,7 @@ export const ThemeChange = () => (
         <path d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' />
       </svg>
       <svg
-        class='swap-on w-[18px] h-[18px]'
+        class='hidden w-[18px] h-[18px] dark:block'
         xmlns='http://www.w3.org/2000/svg'
         viewBox='0 0 24 24'
         fill='none'
@@ -63,13 +63,10 @@ const themeScript = `
   var btn = document.getElementById('themeChange');
   if (!btn) return;
   var root = document.documentElement;
-  btn.classList.toggle('swap-active', root.getAttribute('data-theme') === 'dark');
-
   btn.addEventListener('click', function() {
     var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('theme', next); } catch (e) {}
-    btn.classList.toggle('swap-active', next === 'dark');
   });
 })();
 `

@@ -21,12 +21,16 @@ export const Search = () => (
       </svg>
     </button>
 
-    <dialog id='searchModal' class='modal'>
-      <div class='modal-box'>
+    <dialog
+      id='searchModal'
+      class='m-auto w-11/12 max-w-lg max-h-[calc(100vh-5em)] rounded-xl bg-base-100 text-base-content shadow-2xl backdrop:bg-black/40'
+    >
+      {/* 余白も含めて箱の中身で埋め、dialog 自身へのクリックを背景のクリックとみなせるようにする */}
+      <div class='relative p-6'>
         <form method='dialog'>
           <button
             type='submit'
-            class='btn btn-circle btn-ghost btn-xs absolute right-2 top-2'
+            class='absolute right-2 top-2 grid place-items-center w-6 h-6 rounded-full text-sub hover:text-base-content hover:bg-base-200 transition-colors'
           >
             <svg
               xmlns='http://www.w3.org/2000/svg'
@@ -49,9 +53,6 @@ export const Search = () => (
         </form>
         <div id='search-box' class='mt-4 mb-2'></div>
       </div>
-      <form method='dialog' class='modal-backdrop'>
-        <button type='submit'>close</button>
-      </form>
     </dialog>
 
     <script dangerouslySetInnerHTML={{ __html: searchScript }} />
@@ -94,6 +95,11 @@ const searchScript = `
       var input = searchModal.querySelector("#search-box input");
       if (input) input.focus();
     }
+
+    // 箱の外(::backdrop)をクリックしたときだけ、イベントの対象が dialog 自身になる
+    searchModal.addEventListener("click", function(e) {
+      if (e.target === searchModal) searchModal.close();
+    });
 
     searchBtn.addEventListener("click", function() {
       searchModal.showModal();

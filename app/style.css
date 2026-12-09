@@ -3,97 +3,43 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 @plugin "@tailwindcss/typography";
-@plugin "daisyui" {
-  themes: false;
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* 灰色の階調だけで組む配色。左がライト、右がダーク。
+ * 普段は data-theme(ThemeChange が付ける)で決まり、JS が無いときは OS の設定に従う。
+ * base-100/200/300 は背景の三段、base-content は本文、sub / faint は本文より一段・二段薄い文字、
+ * line は罫線、accent は選択範囲だけに使う差し色 */
+:root {
+  color-scheme: light dark;
+  --base-100: light-dark(#fdfdfc, #1a1a1d);
+  --base-200: light-dark(#f5f5f6, #222226);
+  --base-300: light-dark(#ececef, #2a2a2f);
+  --base-content: light-dark(#1f1f22, #ececee);
+  --sub: light-dark(#6f6f77, #9d9da6);
+  --faint: light-dark(#a8a8af, #64646c);
+  --line: light-dark(#ececef, #2a2a2f);
+  --accent: #f6b596;
+  --accent-content: light-dark(#1f1f22, #1a1a1d);
 }
 
-/* 灰色の階調だけで組むテーマ。daisyUI の部品(resume・検索モーダルなど)もこの色になる */
-@plugin "daisyui/theme" {
-  name: "light";
-  default: true;
-  color-scheme: light;
-  --color-base-100: #fdfdfc;
-  --color-base-200: #f5f5f6;
-  --color-base-300: #ececef;
-  --color-base-content: #1f1f22;
-  --color-primary: #1f1f22;
-  --color-primary-content: #fdfdfc;
-  --color-secondary: #6f6f77;
-  --color-secondary-content: #fdfdfc;
-  --color-accent: #f6b596;
-  --color-accent-content: #1f1f22;
-  --color-neutral: #1f1f22;
-  --color-neutral-content: #fdfdfc;
-  --color-info: #3b6fd8;
-  --color-info-content: #fdfdfc;
-  --color-success: #2f855a;
-  --color-success-content: #fdfdfc;
-  --color-warning: #b7791f;
-  --color-warning-content: #fdfdfc;
-  --color-error: #c53030;
-  --color-error-content: #fdfdfc;
-  --radius-selector: 999px;
-  --radius-field: 0.5rem;
-  --radius-box: 0.75rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 1px;
-  --depth: 0;
-  --noise: 0;
-}
-
-@plugin "daisyui/theme" {
-  name: "dark";
-  prefersdark: true;
-  color-scheme: dark;
-  --color-base-100: #1a1a1d;
-  --color-base-200: #222226;
-  --color-base-300: #2a2a2f;
-  --color-base-content: #ececee;
-  --color-primary: #ececee;
-  --color-primary-content: #1a1a1d;
-  --color-secondary: #9d9da6;
-  --color-secondary-content: #1a1a1d;
-  --color-accent: #f6b596;
-  --color-accent-content: #1a1a1d;
-  --color-neutral: #ececee;
-  --color-neutral-content: #1a1a1d;
-  --color-info: #7aa2f7;
-  --color-info-content: #1a1a1d;
-  --color-success: #68d391;
-  --color-success-content: #1a1a1d;
-  --color-warning: #f6ad55;
-  --color-warning-content: #1a1a1d;
-  --color-error: #fc8181;
-  --color-error-content: #1a1a1d;
-  --radius-selector: 999px;
-  --radius-field: 0.5rem;
-  --radius-box: 0.75rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 1px;
-  --depth: 0;
-  --noise: 0;
-}
-
-/* 本文より一段・二段薄い文字色と罫線。text-sub / text-faint / border-line で使う */
-:root,
 [data-theme="light"] {
-  --sub: #6f6f77;
-  --faint: #a8a8af;
-  --line: #ececef;
+  color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --sub: #9d9da6;
-  --faint: #64646c;
-  --line: #2a2a2f;
+  color-scheme: dark;
 }
 
 @theme inline {
+  --color-base-100: var(--base-100);
+  --color-base-200: var(--base-200);
+  --color-base-300: var(--base-300);
+  --color-base-content: var(--base-content);
   --color-sub: var(--sub);
   --color-faint: var(--faint);
   --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-content: var(--accent-content);
 }
 
 @theme {
@@ -104,9 +50,16 @@
 }
 
 :root {
-  /* モーダル表示時にガタつくのを防ぐ。レイヤー外なので daisyUI の指定より優先される */
+  background-color: var(--color-base-100);
+  color: var(--color-base-content);
+  /* 検索モーダルを開いてスクロールを止めたときに、横幅がガタつかないようにする */
   scrollbar-gutter: stable both-edges;
   -webkit-font-smoothing: antialiased;
+}
+
+/* 検索モーダルを開いている間は後ろのページをスクロールさせない */
+:root:has(dialog[open]) {
+  overflow: hidden;
 }
 
 ::selection {

@@ -9,7 +9,7 @@ export const SkillLevel = ({ level }: { level: SkillLevelValue }) => (
     {[...Array(SKILL_LEVEL_MAX)].map((_, i) => (
       <span
         class={`block w-2.5 h-2.5 rounded-full ${
-          i < level ? 'bg-primary' : 'bg-base-300'
+          i < level ? 'bg-base-content' : 'bg-base-300'
         }`}
       />
     ))}
