@@ -299,3 +299,207 @@
   --pagefind-ui-tag: #f5f5f6 !important;
   --pagefind-ui-font: var(--font-sans) !important;
 }
+
+/* トップの奥行きタイムライン(app/islands/Timeline.tsx)。
+ * html に timeline-3d が付いたときだけ一覧とフッターを隠し、自己紹介を画面中央に重ねる */
+.home-hint {
+  display: none;
+}
+
+.timeline-3d .home-list,
+.timeline-3d .site-footer {
+  display: none;
+}
+
+.timeline-3d .home-hint {
+  display: block;
+}
+
+/* 奥へ進んでもヘッダーは画面上部に残す */
+.timeline-3d .site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  max-width: 640px;
+  margin: 0 auto;
+  padding-left: 24px;
+  padding-right: 24px;
+  padding-bottom: 0;
+}
+
+.timeline-3d .home-intro {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(32em, calc(100vw - 48px));
+  text-align: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.tl-stage {
+  position: fixed;
+  inset: 0;
+  perspective: 900px;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.tl-world {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.tl-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.tl-card {
+  display: block;
+  width: min(340px, 78vw);
+  margin: -60px 0 0 calc(min(340px, 78vw) / -2);
+  padding: 20px 22px;
+  background: var(--color-base-100);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.06);
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.tl-card:hover,
+.tl-card.is-focus {
+  border-color: var(--color-base-content);
+}
+
+.tl-card.is-focus {
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.12);
+}
+
+.tl-card h2 {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.55;
+  margin-bottom: 6px;
+}
+
+/* 説明文は正面に来たカードだけ開く */
+.tl-card p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--sub);
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    max-height 350ms ease,
+    opacity 350ms ease,
+    margin 350ms ease;
+}
+
+.tl-card.is-focus p {
+  max-height: 7em;
+  opacity: 1;
+  margin-bottom: 8px;
+}
+
+.tl-card time {
+  font-size: 13px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-year {
+  width: 400px;
+  margin: -90px 0 0 -200px;
+  text-align: center;
+  font-size: 180px;
+  font-weight: 200;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--faint);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.tl-end {
+  width: 300px;
+  margin: -40px 0 0 -150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.tl-end > a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--faint);
+}
+
+.tl-end span {
+  display: flex;
+  gap: 16px;
+  color: var(--sub);
+}
+
+.tl-hud {
+  position: fixed;
+  left: 32px;
+  bottom: 32px;
+  z-index: 5;
+  font-size: 12px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.tl-hud b {
+  display: block;
+  font-size: 40px;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--color-base-content);
+}
+
+.tl-bar {
+  display: block;
+  width: 120px;
+  height: 2px;
+  margin: 10px 0 6px;
+  background: var(--line);
+}
+
+.tl-bar i {
+  display: block;
+  height: 100%;
+  background: var(--color-base-content);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+@media (max-width: 640px) {
+  .tl-year {
+    width: 260px;
+    margin: -55px 0 0 -130px;
+    font-size: 110px;
+  }
+
+  .tl-hud {
+    left: 20px;
+    bottom: 20px;
+  }
+
+  .tl-hud b {
+    font-size: 30px;
+  }
+}
