@@ -364,6 +364,24 @@
   margin-bottom: 8px;
 }
 
+.tl-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+/* 正面のカードだけ、押せば読めることを添える */
+.tl-read {
+  font-size: 12px;
+  color: var(--sub);
+  opacity: 0;
+  transition: opacity 200ms;
+}
+
+.tl-card.is-focus .tl-read {
+  opacity: 1;
+}
+
 .tl-card time {
   font-size: 13px;
   color: var(--faint);
@@ -413,7 +431,6 @@
   font-size: 12px;
   color: var(--faint);
   font-variant-numeric: tabular-nums;
-  pointer-events: none;
 }
 
 .tl-hud b {
@@ -424,12 +441,104 @@
   color: var(--color-base-content);
 }
 
+/* 進捗バー。押しやすいよう、見た目の線より上下に広い当たり判定を持たせる */
+.tl-scrub {
+  position: relative;
+  width: 140px;
+  padding: 10px 0;
+  margin: 2px 0 0;
+  cursor: pointer;
+  touch-action: none;
+}
+
 .tl-bar {
   display: block;
-  width: 120px;
-  height: 2px;
-  margin: 10px 0 6px;
+  height: 3px;
+  border-radius: 2px;
   background: var(--line);
+  overflow: hidden;
+}
+
+.tl-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  background: var(--color-base-content);
+  transition: scale 150ms;
+}
+
+.tl-scrub:hover .tl-thumb {
+  scale: 1.25;
+}
+
+.tl-hud-row {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+}
+
+.tl-hud-row a {
+  color: var(--sub);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--faint);
+}
+
+.tl-hud-row a:hover {
+  color: var(--color-base-content);
+}
+
+.tl-nav {
+  position: fixed;
+  right: 32px;
+  bottom: 32px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tl-nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+  cursor: pointer;
+  transition:
+    border-color 150ms,
+    opacity 150ms;
+}
+
+.tl-nav button:hover:not(:disabled) {
+  border-color: var(--color-base-content);
+}
+
+.tl-nav button:focus-visible {
+  outline: 2px solid var(--color-base-content);
+  outline-offset: 2px;
+}
+
+.tl-nav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tl-nav svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .tl-bar i {
@@ -449,6 +558,11 @@
 
   .tl-hud {
     left: 20px;
+    bottom: 20px;
+  }
+
+  .tl-nav {
+    right: 20px;
     bottom: 20px;
   }
 
