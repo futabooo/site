@@ -471,8 +471,19 @@
   transition: scale 150ms;
 }
 
-.tl-scrub:hover .tl-thumb {
-  scale: 1.25;
+/* タッチ端末では押したあとも hover が残るので、マウスのときだけ効かせる */
+@media (hover: hover) {
+  .tl-scrub:hover .tl-thumb {
+    scale: 1.25;
+  }
+
+  .tl-hud-row a:hover {
+    color: var(--color-base-content);
+  }
+
+  .tl-nav button:hover:not(:disabled) {
+    border-color: var(--color-base-content);
+  }
 }
 
 .tl-hud-row {
@@ -486,10 +497,6 @@
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-color: var(--faint);
-}
-
-.tl-hud-row a:hover {
-  color: var(--color-base-content);
 }
 
 .tl-nav {
@@ -512,13 +519,10 @@
   background: var(--color-base-100);
   color: var(--color-base-content);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition:
     border-color 150ms,
     opacity 150ms;
-}
-
-.tl-nav button:hover:not(:disabled) {
-  border-color: var(--color-base-content);
 }
 
 .tl-nav button:focus-visible {
@@ -556,14 +560,19 @@
     font-size: 110px;
   }
 
+  /* 画面の角は指が届きにくいので、少し内側に寄せる */
   .tl-hud {
-    left: 20px;
-    bottom: 20px;
+    left: 28px;
+    bottom: 44px;
+  }
+
+  .tl-hud-row a {
+    padding: 8px 0;
   }
 
   .tl-nav {
-    right: 20px;
-    bottom: 20px;
+    right: 28px;
+    bottom: 44px;
   }
 
   .tl-hud b {
