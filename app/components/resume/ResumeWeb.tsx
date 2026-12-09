@@ -3,135 +3,226 @@ import {
   formatPeriod,
   formatTalkDate,
   groupTalksByYear,
+  type Period,
   type Resume,
+  SKILL_LEVEL_MAX,
+  type SkillLevelValue,
 } from '../../lib/resume'
-import { SkillLevel } from './SkillLevel'
 
 interface Props {
   resume: Resume
 }
 
+const link =
+  'underline underline-offset-4 decoration-faint hover:text-base-content transition-colors'
+
 const Section = ({ title, children }: { title: string; children: Child }) => (
-  <section class='mt-14'>
-    <h2 class='text-2xl font-bold mb-6 flex items-center gap-3'>
-      <span class='w-1.5 h-6 rounded-full bg-primary' />
-      {title}
-    </h2>
+  <section>
+    <h2 class='text-sub font-medium mt-18 mb-4'>{title}</h2>
     {children}
   </section>
 )
 
 const Tags = ({ tags }: { tags: string[] }) => (
-  <div class='flex flex-wrap gap-1.5'>
+  <p class='flex flex-wrap gap-x-3 text-xs text-faint'>
     {tags.map((tag) => (
-      <span class='badge badge-sm badge-soft badge-primary'>{tag}</span>
+      <span>{tag}</span>
     ))}
-  </div>
+  </p>
 )
 
-const Header = ({ profile }: { profile: Resume['profile'] }) => (
-  <header class='flex flex-col sm:flex-row sm:items-end justify-between gap-6'>
-    <div>
-      <p class='text-sm tracking-widest uppercase text-base-content/60'>
-        Curriculum Vitae
-      </p>
-      <h1 class='text-4xl font-bold mt-1'>{profile.name}</h1>
-      <p class='text-base-content/70 mt-1'>{profile.nameEn}</p>
-      <ul class='flex flex-wrap gap-x-4 gap-y-1 mt-4 text-sm'>
-        {profile.links.map((link) => (
+// 年月を月の通し番号にする。帯の横位置の計算に使う
+const toMonth = (ym: string) => {
+  const [y, m] = ym.split('-').map(Number)
+  return y * 12 + (m - 1)
+}
+
+const nowMonth = () => {
+  const d = new Date()
+  return d.getFullYear() * 12 + d.getMonth()
+}
+
+// 2012年から今までを横軸にした経歴の帯。会社ごとの在籍期間を棒、登壇を点で描く
+const CareerStrip = ({ resume }: Props) => {
+  const periods = resume.experiences.flatMap((e) =>
+    e.divisions.map((d) => d.period)
+  )
+  const start = Math.min(...periods.map((p) => toMonth(p.from)))
+  const firstYear = Math.floor(start / 12)
+  const from = firstYear * 12
+  const to = nowMonth() + 1
+  const pct = (month: number) => `${((month - from) / (to - from)) * 100}%`
+  const span = (p: Period) => ({
+    left: pct(toMonth(p.from)),
+    width: `${(((p.to ? toMonth(p.to) + 1 : to) - toMonth(p.from)) / (to - from)) * 100}%`,
+  })
+  const lastYear = Math.floor((to - 1) / 12)
+  const years = Array.from(
+    { length: lastYear - firstYear + 1 },
+    (_, i) => firstYear + i
+  ).filter((y) => (y - firstYear) % 2 === 0)
+  const rows = [...resume.experiences].reverse()
+
+  return (
+    <figure class='mt-12' aria-label='経歴の年表'>
+      <div class='grid grid-cols-[72px_1fr] gap-y-2.5 text-xs'>
+        {rows.map((exp) => {
+          const current = exp.divisions.some((d) => !d.period.to)
+          // 副業は線だけの棒にして、正社員の在籍と見分けられるようにする
+          const barClass =
+            exp.employment === '副業・業務委託'
+              ? 'border border-sub'
+              : `border-x border-base-100 ${current ? 'bg-base-content' : 'bg-faint'}`
+          return (
+            <>
+              <span class='text-sub leading-[14px]'>
+                {exp.company.replace('株式会社', '')}
+              </span>
+              <span class='relative h-[14px]'>
+                {exp.divisions.map((d) => {
+                  const s = span(d.period)
+                  return (
+                    <span
+                      class={`absolute top-[4px] h-[6px] rounded-full ${barClass}`}
+                      style={`left:${s.left};width:${s.width}`}
+                      title={`${d.name ?? exp.company} ${formatPeriod(d.period)}`}
+                    />
+                  )
+                })}
+              </span>
+            </>
+          )
+        })}
+        <span class='text-sub leading-[14px]'>登壇</span>
+        <span class='relative h-[14px]'>
+          {resume.talks.map((t) => (
+            <span
+              class='absolute top-[4px] -ml-[3px] w-[6px] h-[6px] rounded-full border border-sub'
+              style={`left:${pct(toMonth(t.date.slice(0, 7)))}`}
+              title={`${t.date} ${t.title}`}
+            />
+          ))}
+        </span>
+        <span />
+        <span class='relative h-5 mt-1 border-t border-line text-faint tabular-nums'>
+          {years.map((y) => (
+            <span
+              class={`absolute top-1.5 -translate-x-1/2 first:translate-x-0 ${
+                (y - firstYear) % 4 === 0 ? '' : 'max-sm:hidden'
+              }`}
+              style={`left:${pct(y * 12)}`}
+            >
+              {y}
+            </span>
+          ))}
+        </span>
+      </div>
+    </figure>
+  )
+}
+
+const Header = ({ resume }: Props) => (
+  <header>
+    <h1 class='text-[22px] font-semibold leading-[1.55] tracking-[.01em]'>
+      {resume.profile.name}
+    </h1>
+    <p class='text-sub'>{resume.profile.nameEn}</p>
+    <ul class='flex flex-wrap gap-x-5 gap-y-1 mt-5 text-sm text-sub'>
+      {resume.profile.links
+        .filter((l) => l.service !== 'Site')
+        .map((l) => (
           <li>
-            <span class='text-base-content/60'>{link.service}: </span>
-            <a class='link link-hover' href={link.url}>
-              {link.label}
+            <a class={link} href={l.url}>
+              {l.service}
             </a>
           </li>
         ))}
-      </ul>
-    </div>
-    <a
-      class='btn btn-outline btn-sm self-start sm:self-auto'
-      href='/about/resume'
-    >
-      PDF版を開く
-    </a>
+      <li class='sm:ml-auto'>
+        <a class={link} href='/about/resume'>
+          PDF版を開く
+        </a>
+      </li>
+    </ul>
+    <CareerStrip resume={resume} />
   </header>
 )
 
 const Experiences = ({ items }: { items: Resume['experiences'] }) => (
-  // daisyUI の timeline は compact と snap-icon の変数指定が同じ詳細度で競合し、
-  // 本番ビルドの CSS 出力順次第で右寄りになるので Tailwind だけで組む
-  <ol>
+  <div>
     {items.map((exp) => (
-      <li class='relative pl-7 pb-10 last:pb-0 border-l-2 border-base-300 last:border-transparent ml-1.5'>
-        <span
-          class={`absolute -left-[7px] top-1.5 block w-3 h-3 rounded-full ${
-            exp.divisions.some((d) => !d.period.to)
-              ? 'bg-primary'
-              : 'bg-base-content/30'
-          }`}
-        />
+      <section class='grid grid-cols-[64px_1fr] max-sm:grid-cols-1 py-4 border-t border-line first:border-t-0 first:pt-0'>
+        <p class='text-sm text-faint pt-0.5 tabular-nums'>
+          {exp.divisions.at(-1)?.period.from.slice(0, 4)}
+        </p>
         <div>
-          <h3 class='text-lg font-bold leading-tight'>{exp.company}</h3>
-          <p class='text-sm text-base-content/60'>{exp.role}</p>
-          <div class='mt-3 space-y-4'>
+          <h3 class='font-medium'>
+            {exp.company}
+            {exp.role && (
+              <span class='ml-3 text-sm font-normal text-sub'>{exp.role}</span>
+            )}
+            <span class='ml-3 text-xs font-normal text-faint'>
+              {exp.employment}
+            </span>
+          </h3>
+          <div class='mt-2 space-y-4'>
             {exp.divisions.map((div) => (
               <div>
-                <div class='flex flex-wrap items-baseline gap-x-3'>
-                  {div.name && <span class='font-semibold'>{div.name}</span>}
-                  <span class='text-sm font-mono text-base-content/60'>
+                <p class='flex flex-wrap items-baseline justify-between gap-x-4 text-sm'>
+                  {div.name && <span>{div.name}</span>}
+                  <span class='text-faint tabular-nums'>
                     {formatPeriod(div.period)}
                   </span>
-                </div>
+                </p>
                 {div.highlights.length > 0 && (
-                  <ul class='list-disc ml-5 mt-1 text-sm space-y-0.5'>
+                  <ul class='mt-1 text-sm text-sub space-y-0.5'>
                     {div.highlights.map((h) => (
                       <li>{h}</li>
                     ))}
                   </ul>
                 )}
-                <div class='mt-2'>
-                  <Tags tags={div.tags} />
-                </div>
+                {div.tags.length > 0 && (
+                  <div class='mt-1.5'>
+                    <Tags tags={div.tags} />
+                  </div>
+                )}
               </div>
             ))}
           </div>
         </div>
-      </li>
+      </section>
     ))}
-  </ol>
+  </div>
 )
 
 const Projects = ({ items }: { items: Resume['projects'] }) => (
-  <div class='space-y-6'>
+  <div>
     {items.map((p) => (
-      <article class='card bg-base-200/60 border border-base-300'>
-        <div class='card-body gap-3'>
-          <div class='flex flex-wrap items-baseline justify-between gap-x-4'>
-            <h3 class='card-title text-xl'>
-              {p.url ? (
-                <a class='link link-hover' href={p.url}>
-                  {p.name}
-                </a>
-              ) : (
-                p.name
-              )}
-            </h3>
-            <span class='text-sm font-mono text-base-content/60'>
-              {formatPeriod(p.period)}
-            </span>
-          </div>
-          <p class='text-sm text-base-content/70 -mt-2'>
-            {p.summary} ・ {p.category}
-          </p>
+      <article class='py-6 border-t border-line first:border-t-0 first:pt-0'>
+        <div class='flex flex-wrap items-baseline justify-between gap-x-4'>
+          <h3 class='font-medium'>
+            {p.url ? (
+              <a class={link} href={p.url}>
+                {p.name}
+              </a>
+            ) : (
+              p.name
+            )}
+          </h3>
+          <span class='text-sm text-faint tabular-nums'>
+            {formatPeriod(p.period)}
+          </span>
+        </div>
+        <p class='text-sm text-sub'>
+          {p.summary}（{p.category}）
+        </p>
+        <div class='mt-2 space-y-0.5'>
           <Tags tags={p.techs} />
-          <p class='text-xs text-base-content/60'>
-            担当工程: {p.phases.join(' / ')}
-          </p>
-          <div class='space-y-3 leading-relaxed'>
-            {p.body.map((para) => (
-              <p>{para}</p>
-            ))}
-          </div>
+          <p class='text-xs text-faint'>担当工程: {p.phases.join('、')}</p>
+        </div>
+        <div class='mt-4 space-y-3 text-sub'>
+          {p.body.map((para) => (
+            <p>{para}</p>
+          ))}
         </div>
       </article>
     ))}
@@ -139,54 +230,78 @@ const Projects = ({ items }: { items: Resume['projects'] }) => (
 )
 
 const SideProjects = ({ items }: { items: Resume['sideProjects'] }) => (
-  <ul class='space-y-2'>
+  <ul class='space-y-1'>
     {items.map((p) => (
       <li>
         {p.url ? (
-          <a class='link link-hover font-semibold' href={p.url}>
+          <a class={link} href={p.url}>
             {p.name}
           </a>
         ) : (
-          <span class='font-semibold'>{p.name}</span>
+          p.name
         )}
-        <span class='text-base-content/70'> — {p.summary}</span>
+        <span class='ml-3 text-sm text-sub'>{p.summary}</span>
       </li>
     ))}
   </ul>
 )
 
+const Level = ({ level }: { level: SkillLevelValue }) => (
+  <span
+    class='flex gap-[3px]'
+    role='img'
+    aria-label={`${SKILL_LEVEL_MAX}段階中${level}`}
+  >
+    {[...Array(SKILL_LEVEL_MAX)].map((_, i) => (
+      <span
+        class={`block w-3 h-[3px] rounded-full ${
+          i < level ? 'bg-base-content' : 'bg-line'
+        }`}
+      />
+    ))}
+  </span>
+)
+
 const Skills = ({ items }: { items: Resume['skills'] }) => (
-  <ul class='grid sm:grid-cols-2 gap-x-10 gap-y-3'>
+  <ul class='grid sm:grid-cols-2 gap-x-12 gap-y-2 text-sm'>
     {items.map((s) => (
       <li class='flex items-center justify-between gap-4'>
         <span>{s.name}</span>
-        <SkillLevel level={s.level} />
+        <Level level={s.level} />
       </li>
     ))}
   </ul>
 )
 
 const Talks = ({ items }: { items: Resume['talks'] }) => (
-  <div class='space-y-8'>
+  <div>
     {groupTalksByYear(items).map(({ year, items }) => (
-      <div class='grid sm:grid-cols-[4rem_1fr] gap-2 sm:gap-4'>
-        <h3 class='font-mono font-bold text-base-content/60'>{year}</h3>
-        <ul class='space-y-4'>
+      <section class='grid grid-cols-[64px_1fr] max-sm:grid-cols-1 py-3 border-t border-line first:border-t-0'>
+        <h3 class='text-sm text-faint pt-1.5 tabular-nums font-normal'>
+          {year}
+        </h3>
+        <ul>
           {items.map((t) => (
-            <li>
-              <p class='font-semibold leading-snug'>
+            <li class='-mx-3 px-3 py-1.5 rounded-lg transition-colors hover:bg-base-200'>
+              <p class='leading-snug'>
                 {t.slideUrl ? (
-                  <a class='link link-hover' href={t.slideUrl}>
+                  <a
+                    class='hover:underline underline-offset-4'
+                    href={t.slideUrl}
+                  >
                     {t.title}
                   </a>
                 ) : (
                   t.title
                 )}
               </p>
-              <p class='text-sm text-base-content/60 mt-0.5'>
-                <span class='font-mono'>{formatTalkDate(t.date)}</span>{' '}
+              <p class='text-xs text-faint mt-1'>
+                <span class='tabular-nums mr-2'>{formatTalkDate(t.date)}</span>
                 {t.eventUrl ? (
-                  <a class='link link-hover' href={t.eventUrl}>
+                  <a
+                    class='hover:text-base-content transition-colors'
+                    href={t.eventUrl}
+                  >
                     {t.event}
                   </a>
                 ) : (
@@ -196,14 +311,14 @@ const Talks = ({ items }: { items: Resume['talks'] }) => (
             </li>
           ))}
         </ul>
-      </div>
+      </section>
     ))}
   </div>
 )
 
 export const ResumeWeb = ({ resume }: Props) => (
-  <div class='pb-16'>
-    <Header profile={resume.profile} />
+  <div class='pb-8'>
+    <Header resume={resume} />
     <Section title='職務経歴'>
       <Experiences items={resume.experiences} />
     </Section>
