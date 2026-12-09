@@ -1,7 +1,8 @@
 import { PostList } from '@components/PostList'
+import { TagBadge } from '@components/TagBadge'
 import { createRoute } from 'honox/factory'
 import Timeline, { type TimelineItem } from '../islands/Timeline'
-import { allPosts } from '../lib/blog'
+import { allPosts, allTagCounts } from '../lib/blog'
 import { toJstDateString, toJstDisplayString } from '../lib/date'
 
 // 一覧を描く前に、動きを減らす設定でなければ 3D 表示に切り替える目印を付ける。
@@ -43,8 +44,21 @@ export default createRoute(async (c) => {
       </section>
 
       <div class='home-list'>
-        <h2 class='text-sub font-medium mt-18 mb-4'>書いたもの</h2>
-        <PostList posts={allPosts} />
+        <h2 class='text-sub font-medium mt-18 mb-4'>最近書いたもの</h2>
+        <PostList posts={allPosts.slice(0, 5)} />
+        <a
+          href='/blog'
+          class='inline-block mt-4 text-sm text-sub underline underline-offset-4 decoration-faint hover:text-base-content transition-colors'
+        >
+          すべての記事（{allPosts.length}）
+        </a>
+
+        <h2 class='text-sub font-medium mt-18 mb-4'>タグ</h2>
+        <div class='flex flex-wrap gap-x-4 gap-y-1 text-sm text-sub'>
+          {allTagCounts.map((tag) => (
+            <TagBadge name={tag.name} count={tag.count} />
+          ))}
+        </div>
       </div>
 
       <Timeline items={items} />
