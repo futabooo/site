@@ -48,6 +48,10 @@ export default function Timeline({ items }: Props) {
   const yearRef = useRef<HTMLElement>(null)
   const countRef = useRef<HTMLElement>(null)
   const barRef = useRef<HTMLElement>(null)
+  const thumbRef = useRef<HTMLElement>(null)
+  const scrubRef = useRef<HTMLDivElement>(null)
+  const prevRef = useRef<HTMLButtonElement>(null)
+  const nextRef = useRef<HTMLButtonElement>(null)
   const entries = toEntries(items)
 
   useEffect(() => {
@@ -60,7 +64,10 @@ export default function Timeline({ items }: Props) {
 
   useEffect(() => {
     const world = worldRef.current
-    if (!on || !world) return
+    const scrub = scrubRef.current
+    const prev = prevRef.current
+    const next = nextRef.current
+    if (!on || !world || !scrub || !prev || !next) return
 
     const els = Array.from(world.children) as HTMLElement[]
     const cards = els.map((el) => el.querySelector<HTMLElement>('.tl-card'))
@@ -157,9 +164,15 @@ export default function Timeline({ items }: Props) {
         if (countRef.current) {
           countRef.current.textContent = `${countAt(f)} / ${items.length}`
         }
+        prev.disabled = f === 0
+        next.disabled = f === els.length - 1
       }
+      const progress = Math.min(1, window.scrollY / scrollOf(els.length - 1))
       if (barRef.current) {
-        barRef.current.style.transform = `scaleX(${Math.min(1, window.scrollY / scrollOf(els.length - 1))})`
+        barRef.current.style.transform = `scaleX(${progress})`
+      }
+      if (thumbRef.current) {
+        thumbRef.current.style.left = `${progress * 100}%`
       }
       if (intro)
         intro.style.opacity = String(Math.max(0, 1 - window.scrollY / 300))
@@ -220,6 +233,27 @@ export default function Timeline({ items }: Props) {
         window.scrollTo({ top: scrollOf(i), behavior: 'smooth' })
       }
     }
+    const onPrev = () => !fly && step(-1)
+    const onNext = () => !fly && step(1)
+    // 進捗バーを押した位置・ドラッグした位置へそのまま移動する
+    const scrubTo = (e: PointerEvent) => {
+      const r = scrub.getBoundingClientRect()
+      const ratio = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width))
+      window.scrollTo(0, ratio * scrollOf(els.length - 1))
+    }
+    let dragging = false
+    const onScrubDown = (e: PointerEvent) => {
+      if (fly) return
+      dragging = true
+      scrub.setPointerCapture(e.pointerId)
+      scrubTo(e)
+    }
+    const onScrubMove = (e: PointerEvent) => {
+      if (dragging) scrubTo(e)
+    }
+    const onScrubUp = () => {
+      dragging = false
+    }
     const onMouse = (e: MouseEvent) => {
       mx = e.clientX / window.innerWidth - 0.5
       my = e.clientY / window.innerHeight - 0.5
@@ -235,6 +269,12 @@ export default function Timeline({ items }: Props) {
 
     world.addEventListener('click', onClick)
     world.addEventListener('focusin', onFocusIn)
+    prev.addEventListener('click', onPrev)
+    next.addEventListener('click', onNext)
+    scrub.addEventListener('pointerdown', onScrubDown)
+    scrub.addEventListener('pointermove', onScrubMove)
+    scrub.addEventListener('pointerup', onScrubUp)
+    scrub.addEventListener('pointercancel', onScrubUp)
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('keydown', onKey)
     window.addEventListener('mousemove', onMouse)
@@ -247,6 +287,12 @@ export default function Timeline({ items }: Props) {
       clearTimeout(snapTimer)
       world.removeEventListener('click', onClick)
       world.removeEventListener('focusin', onFocusIn)
+      prev.removeEventListener('click', onPrev)
+      next.removeEventListener('click', onNext)
+      scrub.removeEventListener('pointerdown', onScrubDown)
+      scrub.removeEventListener('pointermove', onScrubMove)
+      scrub.removeEventListener('pointerup', onScrubUp)
+      scrub.removeEventListener('pointercancel', onScrubUp)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('mousemove', onMouse)
@@ -272,7 +318,12 @@ export default function Timeline({ items }: Props) {
                 <a class='tl-card' href={`/blog/${entry.item.slug}`}>
                   <h2>{entry.item.title}</h2>
                   {entry.item.description && <p>{entry.item.description}</p>}
-                  <time>{entry.item.date}</time>
+                  <span class='tl-meta'>
+                    <time>{entry.item.date}</time>
+                    <span class='tl-read' aria-hidden='true'>
+                      記事を読む
+                    </span>
+                  </span>
                 </a>
               )}
               {entry.kind === 'end' && (
@@ -289,12 +340,35 @@ export default function Timeline({ items }: Props) {
           ))}
         </div>
       </div>
-      <div class='tl-hud' aria-hidden='true'>
-        <b ref={yearRef}>{items[0]?.year}</b>
-        <span class='tl-bar'>
-          <i ref={barRef} />
-        </span>
-        <small ref={countRef}>1 / {items.length}</small>
+      <div class='tl-hud'>
+        <b ref={yearRef} aria-hidden='true'>
+          {items[0]?.year}
+        </b>
+        {/* キーボードでは ↑↓ で同じ移動ができるので、バーはポインター専用 */}
+        <div class='tl-scrub' ref={scrubRef} aria-hidden='true'>
+          <span class='tl-bar'>
+            <i ref={barRef} />
+          </span>
+          <span class='tl-thumb' ref={thumbRef} />
+        </div>
+        <div class='tl-hud-row'>
+          <small ref={countRef} aria-hidden='true'>
+            1 / {items.length}
+          </small>
+          <a href='/blog'>一覧で見る</a>
+        </div>
+      </div>
+      <div class='tl-nav'>
+        <button type='button' ref={prevRef} aria-label='前の記事へ' disabled>
+          <svg viewBox='0 0 24 24' aria-hidden='true'>
+            <path d='M6 15l6-6 6 6' />
+          </svg>
+        </button>
+        <button type='button' ref={nextRef} aria-label='次の記事へ'>
+          <svg viewBox='0 0 24 24' aria-hidden='true'>
+            <path d='M6 9l6 6 6-6' />
+          </svg>
+        </button>
       </div>
       <div style={`height:${spacer}px`} aria-hidden='true' />
     </>
