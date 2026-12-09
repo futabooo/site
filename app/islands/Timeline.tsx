@@ -233,8 +233,14 @@ export default function Timeline({ items }: Props) {
         window.scrollTo({ top: scrollOf(i), behavior: 'smooth' })
       }
     }
-    const onPrev = () => !fly && step(-1)
-    const onNext = () => !fly && step(1)
+    // マウスや指で押したときはフォーカスを外す。残すと、そのあと ↑↓ キーを
+    // 押したときにフォーカスの枠が出てしまう。キーボードで押したとき(detail 0)は残す
+    const press = (e: MouseEvent, delta: number) => {
+      if (e.detail > 0) (e.currentTarget as HTMLElement).blur()
+      if (!fly) step(delta)
+    }
+    const onPrev = (e: MouseEvent) => press(e, -1)
+    const onNext = (e: MouseEvent) => press(e, 1)
     // 進捗バーを押した位置・ドラッグした位置へそのまま移動する
     const scrubTo = (e: PointerEvent) => {
       const r = scrub.getBoundingClientRect()
