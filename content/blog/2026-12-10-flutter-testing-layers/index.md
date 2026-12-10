@@ -2,7 +2,7 @@
 title: "個人開発してるFlutterアプリでどの層で何をテストするか決める"
 description: "個人開発しているFlutterアプリで、テストをどの層で何を確かめるか決めた方針を紹介します"
 tags: ["Flutter", "Dart", "テスト"]
-pubDate: "2026/12/09"
+pubDate: "2026/12/10"
 eyeCatchImg: "./assets/20261209120000.png"
 eyeCatchAlt: "記事タイトルと、ドメイン・フェイクを使うテスト・ゴールデン・E2E・実機確認を下から積んだテストのピラミッド"
 ---
@@ -484,13 +484,54 @@ E2EはCIでは回していません。CIのランナーでAndroidエミュレー
 
 自動テストが全部通っていても、紙での確認が残っているものはこのリストを見れば分かります。
 
-# lintとCIで守っていること
+# 型とlintとCIで守っていること
 
-テストを書きやすくするための決まりのいくつかは、人が気をつけるんじゃなくてlintとCIでチェックしています。
+テストを書きやすくするための決まりのいくつかは、人が気をつけるんじゃなくて型とlintとCIでチェックしています。
+
+## 型
+
+結果に種類があるものは、例外や`bool`ではなく`sealed class`で返しています。写真の選択だと、選べた、閉じた、拒否された、失敗した、の4つです。
+
+```dart
+sealed class ProductPhotoPickResult {
+  const ProductPhotoPickResult();
+}
+
+final class ProductPhotoPicked extends ProductPhotoPickResult { /* … */ }
+final class ProductPhotoPickCancelled extends ProductPhotoPickResult { /* … */ }
+final class ProductPhotoPickDenied extends ProductPhotoPickResult { /* … */ }
+final class ProductPhotoPickFailed extends ProductPhotoPickResult { /* … */ }
+```
+
+呼び出し側は`switch`で受けます。`sealed class`の`switch`はDartが網羅しているかを見てくれるので、結果の種類を足したのに画面側で扱い忘れているとコンパイルが通りません。
+
+```dart
+switch (result) {
+  case ProductPhotoPicked(:final bytes):
+    notifier.setPhoto(bytes);
+    // … 操作の記録
+  case ProductPhotoPickCancelled():
+    // 閉じただけなので何もしない
+    break;
+  // … 拒否されたらSnackBarで案内、失敗したらLoggerに記録
+}
+```
+
+前の節で書いた関数での差し替えも、テストで返すのはこの型の値です。なのでテストで試すケースも、この4つから選ぶだけで漏れがありません。
+
+ほかにも型まわりで決めていることがあります。
+
+- 3つ以上に分かれる判断は`bool`や`int`で返さずに、データを伴うなら`sealed class`、伴わないなら`enum`にする。`lib/`には`sealed class`が21あります
+- 分析イベントもカタログから生成した`sealed class UserAction`の子クラスなので、カタログに無いイベントは型がなくて送れません
+- 外側の境界はtypedefの関数型やレコードで決めているので、テストで渡すクロージャも型が合わなければコンパイルが通りません
+- 静的解析の設定で`strict-casts`・`strict-inference`・`strict-raw-types`を有効にして、`dynamic`がこっそり混ざらないようにしています
+- 継承しないクラスは`final class`にしていて、修飾子の無いクラスは自作lintの`class_modifier_required`が報告します
+
+## lintとCI
 
 `lib/`のコードでは、`DateTime.now()`の直接呼び出しを自作lintの`no_direct_datetime_now`で禁止しています。時刻は必ずProviderで渡した`Clock`から取るので、時刻が絡むテストも固定の値で書けます。
 
-分析イベントの型はYAMLのカタログから生成していて、CIで生成し直して`git diff --exit-code`で差分がないかを見ています。カタログに無いイベントは型がないので、そもそも送れません。
+分析イベントの型はYAMLのカタログから生成していて、CIで生成し直して`git diff --exit-code`で差分がないかを見ています。カタログを直したのに生成し忘れていたら、ここで落ちます。
 
 ```yaml
 - name: 分析イベントカタログの再生成 + 生成し忘れ検出
