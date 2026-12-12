@@ -89,9 +89,12 @@ export const BlogPost = ({
       />
     </article>
 
-    <div class='flex items-center gap-5 mt-16 pt-6 border-t border-line text-sm text-sub'>
-      <FavoriteButton slug={slug} />
-      <TweetButton title={blogData.title} url={url} />
+    <div class='mt-16 pt-8 border-t border-line'>
+      <p class='text-sm text-sub'>よかったらいいねかシェアをお願いします</p>
+      <div class='flex flex-wrap items-center gap-3 mt-4 text-[15px]'>
+        <FavoriteButton slug={slug} />
+        <TweetButton title={blogData.title} url={url} />
+      </div>
     </div>
 
     {(older || newer) && (
