@@ -53,6 +53,8 @@ export default function FavoriteButton({ slug }: Props) {
   const inFlightRef = useRef(0)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const retryDelayRef = useRef(RETRY_DELAY)
+  const iconRef = useRef<SVGSVGElement>(null)
+  const plusRef = useRef<HTMLSpanElement>(null)
 
   const url = `/api/likes/${slug}`
 
@@ -211,32 +213,65 @@ export default function FavoriteButton({ slug }: Props) {
     unsentRef.current += 1
     syncUnconfirmed()
     scheduleFlush(DEBOUNCE)
+    playClapEffect()
   }
+
+  // 押した手応えとして、ハートを一瞬ふくらませて「+1」を浮かせる
+  const playClapEffect = () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    iconRef.current?.animate(
+      [
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.35)' },
+        { transform: 'scale(1)' },
+      ],
+      { duration: 300, easing: 'ease-out' }
+    )
+    plusRef.current?.animate(
+      [
+        { opacity: 0, transform: 'translate(-50%, 0)' },
+        { opacity: 1, transform: 'translate(-50%, -10px)', offset: 0.3 },
+        { opacity: 0, transform: 'translate(-50%, -24px)' },
+      ],
+      { duration: 700, easing: 'ease-out' }
+    )
+  }
+
+  const clapped = myClaps > 0
 
   return (
     <button
       type='button'
       onClick={handleClick}
       disabled={reachedLimit}
-      aria-label='この記事に拍手する'
-      title={reachedLimit ? 'ありがとうございます！' : 'この記事に拍手する'}
-      class='flex items-center gap-1.5 hover:text-base-content disabled:cursor-default disabled:hover:text-sub transition-colors'
+      aria-label='この記事にいいねする'
+      title={reachedLimit ? 'ありがとうございます！' : 'この記事にいいねする'}
+      class='relative flex h-11 items-center gap-2 rounded-full border border-base-300 bg-base-200 px-5 text-base-content transition enabled:hover:border-faint motion-safe:enabled:active:scale-95 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-content'
     >
+      <span
+        ref={plusRef}
+        class='pointer-events-none absolute left-1/2 -top-5 text-sm font-medium text-sub opacity-0'
+        aria-hidden='true'
+      >
+        +1
+      </span>
       <svg
+        ref={iconRef}
         xmlns='http://www.w3.org/2000/svg'
         viewBox='0 0 24 24'
-        class='w-4 h-4'
-        fill={myClaps > 0 ? 'currentColor' : 'none'}
+        class={`w-5 h-5 transition-colors ${clapped ? 'text-accent' : ''}`}
+        fill={clapped ? 'currentColor' : 'none'}
         stroke='currentColor'
         stroke-width='2'
         stroke-linecap='round'
         stroke-linejoin='round'
         aria-hidden='true'
       >
-        <title>拍手</title>
+        <title>いいね</title>
         <path d='M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z' />
       </svg>
-      <span class='tabular-nums'>
+      <span>いいね</span>
+      <span class='tabular-nums text-sub'>
         {serverCount === null ? '–' : serverCount + unconfirmed}
       </span>
     </button>

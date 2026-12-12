@@ -1,10 +1,10 @@
 export const TweetButton = ({ title, url }: { title: string; url: URL }) => (
   <a
-    class='flex items-center gap-1.5 hover:text-base-content transition-colors'
+    class='flex h-11 items-center gap-2 rounded-full border border-base-300 bg-base-200 px-5 text-base-content transition hover:border-faint motion-safe:active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-content'
     href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url.toString())}`}
   >
     <svg
-      class='w-4 h-4'
+      class='w-5 h-5'
       xmlns='http://www.w3.org/2000/svg'
       viewBox='0 0 24 24'
       fill='none'
