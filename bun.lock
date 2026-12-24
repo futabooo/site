@@ -23,7 +23,7 @@
       "devDependencies": {
         "@biomejs/biome": "2.6.11",
         "@cloudflare/workers-types": "5.20261217.1",
-        "@hono/vite-build": "1.11.1",
+        "@hono/vite-build": "1.13.0",
         "@hono/vite-dev-server": "0.26.1",
         "@tailwindcss/typography": "0.5.20",
         "@tailwindcss/vite": "4.3.5",
@@ -160,7 +160,7 @@
 
     "@hono/node-server": ["@hono/node-server@1.19.17", "", { "peerDependencies": { "hono": "^4" } }, "sha512-dSneS5qhiauZWGDCeK4o695Xd9nUNjviSZCMQrj10eetr8Uln1ucn6bbphOM6UynAMMtNIzZNSpL9vnASJwrPQ=="],
 
-    "@hono/vite-build": ["@hono/vite-build@1.11.1", "", { "peerDependencies": { "hono": "*" } }, "sha512-EQJmFL7G+71MXZQ/mmywNl4qW6DSyjTdC30cq7mlDS451a1/jE86old0M2DCWzNGCO50sv7CzQDYkz4L5dq5VQ=="],
+    "@hono/vite-build": ["@hono/vite-build@1.13.0", "", { "peerDependencies": { "hono": "*" } }, "sha512-L7mRCcB7e4nLZwXwyYMRok7H3NS4CKBPq3f2XsyDi2XpdDx5Sjlmc0lXVWI58BdPcbSq7ZcnMRS9SRDg+A2Ytw=="],
 
     "@hono/vite-dev-server": ["@hono/vite-dev-server@0.26.1", "", { "dependencies": { "@hono/node-server": "^1.19.11", "minimatch": "^9.0.3" }, "peerDependencies": { "hono": "*", "miniflare": "*", "wrangler": "*" }, "optionalPeers": ["miniflare", "wrangler"] }, "sha512-OlcWoXjNogKiJhVwV/ftMK87UcsJmIBfmImSdI4e8to/ZdwNHrW9ddKw2OGHjXI5/uS2RaZr+2y+l8T9VFbCmw=="],
 
