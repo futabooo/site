@@ -7,7 +7,7 @@ interface Props {
 }
 
 // 投稿日(JST)の年ごとにまとめる。posts は新しい順で渡される前提で、順序はそのまま保つ
-const groupByYear = (posts: BlogPost[]) => {
+export const groupByYear = (posts: BlogPost[]) => {
   const groups = new Map<string, BlogPost[]>()
   for (const post of posts) {
     const year = toJstDateString(post.data.pubDate).slice(0, 4)
@@ -17,7 +17,7 @@ const groupByYear = (posts: BlogPost[]) => {
 }
 
 // 年が見出しにあるので、行には月日だけ出す(例: 11.09)
-const monthDay = (date: Date) =>
+export const monthDay = (date: Date) =>
   toJstDateString(date).slice(5).replace('-', '.')
 
 export const PostList = ({ posts }: Props) => (
