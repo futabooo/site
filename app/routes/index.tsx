@@ -3,7 +3,7 @@ import { TagBadge } from '@components/TagBadge'
 import { createRoute } from 'honox/factory'
 import { allPosts, allTagCounts } from '../lib/blog'
 
-const RECENT_COUNT = 10
+const RECENT_COUNT = 3
 
 export default createRoute(async (c) => {
   return c.render(

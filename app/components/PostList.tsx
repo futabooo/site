@@ -1,5 +1,6 @@
 import type { BlogPost } from '../lib/blog'
 import { toJstDateString } from '../lib/date'
+import { PostLink } from './PostLink'
 import { TagBadge } from './TagBadge'
 
 interface Props {
@@ -29,9 +30,11 @@ export const PostList = ({ posts }: Props) => (
         </h2>
         <ul>
           {yearPosts.map((post) => (
-            <li class='-mx-3 px-3 py-1.5 rounded-lg transition-colors hover:bg-base-200'>
+            <li class='group relative -mx-3 px-3 py-1.5 rounded-lg transition-colors hover:bg-base-200 has-[[data-post-link]:active]:bg-base-300 has-[[data-post-link]:active]:duration-0'>
               <div class='flex justify-between gap-5'>
-                <a href={`/blog/${post.id}`}>{post.data.title}</a>
+                <div>
+                  <PostLink post={post} />
+                </div>
                 <time
                   datetime={toJstDateString(post.data.pubDate)}
                   class='text-sm text-faint tabular-nums whitespace-nowrap pt-0.5'
@@ -39,7 +42,7 @@ export const PostList = ({ posts }: Props) => (
                   {monthDay(post.data.pubDate)}
                 </time>
               </div>
-              <div class='flex flex-wrap gap-x-3 text-[13px] text-faint'>
+              <div class='flex flex-wrap gap-x-3 text-[13px] text-faint [&_a]:relative'>
                 {post.data.tags.map((tag) => (
                   <TagBadge name={tag} />
                 ))}
